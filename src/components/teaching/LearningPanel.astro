@@ -1,0 +1,28 @@
+---
+import type { LearningPanelProps } from './types';
+
+const {
+  kind,
+  title,
+  id,
+  eyebrow,
+  headingLevel = 2,
+  class: className,
+} = Astro.props as LearningPanelProps;
+
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<section
+  class:list={['learning-panel', className]}
+  data-kind={kind}
+  aria-labelledby={id}
+>
+  <header class="learning-panel__header">
+    {eyebrow && <p class="learning-panel__eyebrow">{eyebrow}</p>}
+    <Heading class="learning-panel__title" id={id}>{title}</Heading>
+  </header>
+  <div class="learning-panel__content">
+    <slot />
+  </div>
+</section>

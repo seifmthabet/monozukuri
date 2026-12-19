@@ -1,0 +1,35 @@
+---
+interface Props {
+  title: string;
+  beforeTitle: string;
+  afterTitle: string;
+  id: string;
+  class?: string;
+}
+
+const {
+  title,
+  beforeTitle,
+  afterTitle,
+  id,
+  class: className,
+} = Astro.props as Props;
+---
+
+<section class:list={['code-comparison', className]} aria-labelledby={id}>
+  <h2 class="code-comparison__title" id={id}>{title}</h2>
+  <div class="code-comparison__grid">
+    <div class="code-comparison__panel">
+      <h3 class="code-comparison__label">{beforeTitle}</h3>
+      <div class="code-comparison__body">
+        <slot name="before" />
+      </div>
+    </div>
+    <div class="code-comparison__panel">
+      <h3 class="code-comparison__label">{afterTitle}</h3>
+      <div class="code-comparison__body">
+        <slot name="after" />
+      </div>
+    </div>
+  </div>
+</section>

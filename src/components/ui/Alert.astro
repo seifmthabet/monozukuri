@@ -1,0 +1,31 @@
+---
+type AlertVariant = 'info' | 'warning' | 'error';
+
+interface Props {
+  title?: string;
+  variant?: AlertVariant;
+  role?: 'note' | 'alert' | 'status';
+  class?: string;
+}
+
+const {
+  title,
+  variant = 'info',
+  role,
+  class: className,
+} = Astro.props as Props;
+
+const roleAttr = role ?? (variant === 'error' ? 'alert' : 'note');
+const icon = variant === 'info' ? 'i' : '!';
+---
+
+<aside
+  class:list={['alert', `alert-${variant}`, className]}
+  role={roleAttr}
+>
+  <span class="alert__icon" aria-hidden="true">{icon}</span>
+  <div class="alert__content">
+    {title && <strong class="alert__title">{title}</strong>}
+    <div><slot /></div>
+  </div>
+</aside>

@@ -1,0 +1,76 @@
+---
+type Variant = 'searchbar-standard' | 'searchbar-with-suggestions';
+
+interface Props {
+  variant?: Variant;
+  id: string;
+  action?: string;
+  label?: string;
+  name?: string;
+  placeholder?: string;
+  suggestions?: string[];
+  value?: string;
+  submitLabel?: string;
+  class?: string;
+}
+
+const {
+  variant = 'searchbar-standard',
+  id,
+  action,
+  label = 'Search',
+  name = 'q',
+  placeholder = 'Search documentation',
+  suggestions = [],
+  value,
+  submitLabel = 'Search',
+  class: className,
+} = Astro.props as Props;
+
+const hasSuggestions =
+  variant === 'searchbar-with-suggestions' && suggestions.length > 0;
+const listId = `${id}-suggestions`;
+---
+
+<form
+  class:list={['searchbar', variant, className]}
+  role="search"
+  action={action}
+  method="get"
+>
+  <label class="searchbar__label" for={id}>{label}</label>
+  <div class="searchbar__field">
+    <svg
+      class="searchbar__icon"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="9" r="6" />
+      <path d="m13.5 13.5 3.5 3.5" />
+    </svg>
+    <input
+      class="searchbar__input"
+      id={id}
+      type="search"
+      name={name}
+      value={value}
+      placeholder={placeholder}
+      list={hasSuggestions ? listId : undefined}
+      autocomplete="off"
+      spellcheck="false"
+      enterkeyhint="search"
+    />
+  </div>
+  {hasSuggestions && (
+    <datalist id={listId}>
+      {suggestions.map((suggestion) => (
+        <option value={suggestion} />
+      ))}
+    </datalist>
+  )}
+  <button class="searchbar__submit" type="submit">{submitLabel}</button>
+</form>

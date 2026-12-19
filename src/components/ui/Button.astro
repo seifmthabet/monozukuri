@@ -1,0 +1,68 @@
+---
+type ButtonType = 'button' | 'submit' | 'reset';
+type Variant = 'button-primary' | 'button-icon' | 'button-with-icon';
+
+type Props =
+  | {
+      variant: 'button-icon';
+      ariaLabel: string;
+      href?: string;
+      type?: ButtonType;
+      disabled?: boolean;
+      class?: string;
+    }
+  | {
+      variant: 'button-primary' | 'button-with-icon';
+      ariaLabel?: string;
+      href?: string;
+      type?: ButtonType;
+      disabled?: boolean;
+      iconPosition?: 'start' | 'end';
+      class?: string;
+    };
+
+const props = Astro.props as Props;
+const {
+  variant,
+  href,
+  type = 'button',
+  disabled = false,
+  ariaLabel,
+  class: className,
+} = props;
+const iconPosition = props.variant === 'button-with-icon' ? props.iconPosition ?? 'start' : 'start';
+const isLink = Boolean(href);
+const Tag = isLink ? 'a' : 'button';
+const label = ariaLabel ?? (variant === 'button-icon' ? 'Icon button' : undefined);
+---
+
+<Tag
+  class:list={[
+    'button',
+    variant,
+    iconPosition === 'end' && 'button--icon-end',
+    className,
+  ]}
+  href={isLink && !disabled ? href : undefined}
+  type={!isLink ? type : undefined}
+  disabled={!isLink ? disabled : undefined}
+  aria-disabled={isLink && disabled ? 'true' : undefined}
+  aria-label={label}
+  tabindex={isLink && disabled ? -1 : undefined}
+>
+  {variant === 'button-with-icon' &&
+    iconPosition === 'start' &&
+    Astro.slots.has('icon') && (
+      <span class="button__icon" aria-hidden="true"><slot name="icon" /></span>
+    )}
+  {variant === 'button-icon' ? (
+    <span class="button__icon" aria-hidden="true"><slot /></span>
+  ) : (
+    <span class="button__label"><slot /></span>
+  )}
+  {variant === 'button-with-icon' &&
+    iconPosition === 'end' &&
+    Astro.slots.has('icon') && (
+      <span class="button__icon" aria-hidden="true"><slot name="icon" /></span>
+    )}
+</Tag>

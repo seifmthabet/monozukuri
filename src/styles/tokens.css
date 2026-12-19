@@ -1,0 +1,283 @@
+/* ==========================================================================
+   MONOZUKURI — Editorial Engineering Design System
+   Design tokens
+   --------------------------------------------------------------------------
+   Organization:
+     1. Semantic color tokens (light default, [data-theme="dark"] overrides)
+     2. Code surface tokens
+     3. Typography tokens (composite font shorthands + tracking)
+     4. Spacing and rhythm tokens
+     5. Layout and dimension tokens
+     6. Border and radius tokens
+     7. Motion, focus, and elevation tokens
+     8. Starlight theme bridge (maps Starlight variables to the tokens above)
+
+   Rules:
+     - Colors are consumed through these semantic tokens only.
+     - Derived colors use color-mix() with token inputs, never new hex values.
+     - Breakpoints are documented as comments because CSS custom properties
+       cannot be used inside @media conditions:
+         mobile  < 48rem   (< 768px)
+         tablet  48rem–63.99rem (768px–1023px)
+         desktop >= 64rem  (>= 1024px)
+         wide    >= 80rem  (>= 1280px, maximum editorial grid)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Semantic colors — Light theme --------------------------------------- */
+  --background: #f8f8f5;
+  --on-background: #202a32;
+  --surface: #ffffff;
+  --on-surface: #202a32;
+  --surface-subtle: #f2f3ef;
+  --on-surface-subtle: #54606a;
+  --primary: #287c78;
+  --on-primary: #ffffff;
+  --soft-accent: #e6f2ef;
+  --on-soft-accent: #003735;
+  --secondary-text: #54606a;
+  --border: #e4e7e5;
+  --border-strong: #cbd1ce;
+
+  /* Semantic status colors — Light theme */
+  --warning-bg: #fdf6e9;
+  --on-warning: #70371e;
+  --warning-border: #e7c99e;
+  --error-bg: #ffedea;
+  --on-error: #93000a;
+  --error-border: color-mix(in srgb, var(--on-error) 26%, var(--surface));
+
+  /* 2. Code surfaces ------------------------------------------------------- */
+  --code-bg: #202630;
+  --code-fg: #e7f2fd;
+  --code-muted: #87929c;
+  --code-accent: #6ab8b4;
+
+  /* 3. Typography ---------------------------------------------------------- */
+  --font-headline: "Manrope", "Inter", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Display */
+  --type-display-lg: 700 3rem / 3.5rem var(--font-headline);
+  --tracking-display-lg: -0.025em;
+  --type-display-md: 700 2.25rem / 2.75rem var(--font-headline);
+  --tracking-display-md: -0.02em;
+
+  /* Headings */
+  --type-headline-lg: 700 1.75rem / 2.25rem var(--font-headline);
+  --tracking-headline-lg: -0.015em;
+  --type-headline-md: 600 1.375rem / 1.875rem var(--font-headline);
+  --tracking-headline-md: -0.01em;
+  --type-headline-sm: 600 1.125rem / 1.625rem var(--font-headline);
+  --tracking-headline-sm: -0.005em;
+
+  /* Body */
+  --type-body-lg: 400 1.125rem / 1.8125rem var(--font-body);
+  --type-body-md: 400 1rem / 1.625rem var(--font-body);
+  --type-body-sm: 400 0.875rem / 1.3125rem var(--font-body);
+
+  /* Labels */
+  --type-label-lg: 500 0.875rem / 1.25rem var(--font-body);
+  --type-label-md: 600 0.75rem / 1rem var(--font-body);
+  --tracking-label-md: 0.04em;
+  --type-label-sm: 600 0.75rem / 0.875rem var(--font-body);
+  --tracking-label-sm: 0.05em;
+
+  /* Code */
+  --type-code-md: 400 0.875rem / 1.375rem var(--font-code);
+  --type-code-sm: 400 0.8125rem / 1.25rem var(--font-code);
+
+  /* 4. Spacing and rhythm -------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-18: 72px;
+  --space-section: 48px;
+  --space-section-lg: 72px;
+  --page-margin: 24px;
+
+  /* 5. Layout and dimensions ----------------------------------------------- */
+  --page-max: 1280px;
+  --reading-width: 68ch;
+  --nav-width: 260px;
+  --toc-width: 220px;
+  --header-height: 64px;
+
+  /* 6. Borders and radii --------------------------------------------------- */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* 7. Motion, focus, and elevation --------------------------------------- */
+  --motion-state-duration: 120ms;
+  --motion-state-easing: ease-out;
+  --motion-state: var(--motion-state-duration) var(--motion-state-easing);
+  --motion-enter: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+  --focus-ring-color: var(--primary);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring: var(--focus-ring-width) solid var(--focus-ring-color);
+
+  /* 8. Starlight theme bridge --------------------------------------------- */
+  /* Colors */
+  --sl-color-bg: var(--background);
+  --sl-color-bg-nav: var(--surface);
+  --sl-color-bg-sidebar: var(--surface);
+  --sl-color-text: var(--on-background);
+  --sl-color-text-accent: var(--primary);
+  --sl-color-text-invert: var(--on-primary);
+  --sl-color-accent: var(--primary);
+  --sl-color-accent-high: var(--on-soft-accent);
+  --sl-color-accent-low: var(--soft-accent);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline-shade: var(--border);
+  --sl-color-bg-inline-code: var(--surface-subtle);
+  --sl-color-bg-accent: var(--primary);
+  --sl-color-backdrop-overlay: color-mix(
+    in srgb,
+    var(--on-background) 55%,
+    transparent
+  );
+
+  /* Starlight's neutral ramp is mapped onto the MONOZUKURI semantic palette. */
+  --sl-color-white: var(--on-background);
+  --sl-color-gray-1: var(--on-background);
+  --sl-color-gray-2: var(--secondary-text);
+  --sl-color-gray-3: var(--secondary-text);
+  --sl-color-gray-4: var(--border-strong);
+  --sl-color-gray-5: var(--border);
+  --sl-color-gray-6: var(--surface-subtle);
+  --sl-color-gray-7: var(--surface-subtle);
+  --sl-color-black: var(--surface);
+
+  /* Asides and status colors */
+  --sl-color-blue-low: var(--soft-accent);
+  --sl-color-blue: var(--primary);
+  --sl-color-blue-high: var(--on-soft-accent);
+  --sl-color-purple-low: var(--soft-accent);
+  --sl-color-purple: var(--primary);
+  --sl-color-purple-high: var(--on-soft-accent);
+  --sl-color-green-low: var(--soft-accent);
+  --sl-color-green: var(--primary);
+  --sl-color-green-high: var(--on-soft-accent);
+  --sl-color-orange-low: var(--warning-bg);
+  --sl-color-orange: var(--warning-border);
+  --sl-color-orange-high: var(--on-warning);
+  --sl-color-red-low: var(--error-bg);
+  --sl-color-red: var(--on-error);
+  --sl-color-red-high: var(--on-error);
+
+  /* Shadows: low-contrast, derived from the ink token */
+  --sl-shadow-sm: 0 1px 2px
+    color-mix(in srgb, var(--on-background) 7%, transparent);
+  --sl-shadow-md: 0 6px 18px
+    color-mix(in srgb, var(--on-background) 10%, transparent);
+  --sl-shadow-lg: 0 18px 48px
+    color-mix(in srgb, var(--on-background) 16%, transparent);
+
+  /* Typography */
+  --sl-font: var(--font-body);
+  --sl-font-mono: var(--font-code);
+  --sl-text-2xs: 0.75rem;
+  --sl-text-xs: 0.8125rem;
+  --sl-text-sm: 0.875rem;
+  --sl-text-base: 1rem;
+  --sl-text-lg: 1.125rem;
+  --sl-text-xl: 1.25rem;
+  --sl-text-2xl: 1.5rem;
+  --sl-text-3xl: 1.75rem;
+  --sl-text-4xl: 2.25rem;
+  --sl-text-5xl: 3rem;
+  --sl-text-6xl: 3rem;
+  --sl-text-body: 1rem;
+  --sl-text-body-sm: 0.875rem;
+  --sl-text-code: 0.875rem;
+  --sl-text-code-sm: 0.8125rem;
+  --sl-text-h1: 3rem;
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.375rem;
+  --sl-text-h4: 1.125rem;
+  --sl-text-h5: 1rem;
+  --sl-line-height: 1.625;
+  --sl-line-height-headings: 1.3;
+
+  /* Layout */
+  --sl-content-width: var(--reading-width);
+  --sl-sidebar-width: var(--nav-width);
+  --sl-content-pad-x: var(--page-margin);
+  --sl-sidebar-pad-x: var(--space-4);
+  --sl-content-gap-y: var(--space-4);
+  --sl-nav-height: var(--header-height);
+  --sl-nav-pad-x: var(--page-margin);
+  --sl-nav-pad-y: var(--space-3);
+  --sl-nav-gap: var(--space-4);
+  --sl-mobile-toc-height: 0rem;
+  --sl-menu-button-size: 40px;
+  --sl-content-inline-start: 0px;
+  --sl-outline-offset-inside: -3px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 1. Semantic colors — Dark theme ---------------------------------------- */
+  --background: #131d24;
+  --on-background: #e7f2fd;
+  --surface: #202630;
+  --on-surface: #e7f2fd;
+  --surface-subtle: #28323a;
+  --on-surface-subtle: #a2acb7;
+  --primary: #6ab8b4;
+  --on-primary: #00201e;
+  --soft-accent: #193533;
+  --on-soft-accent: #cae9e6;
+  --secondary-text: #a2acb7;
+  --border: #2e3942;
+  --border-strong: #3e4851;
+
+  --warning-bg: #372617;
+  --on-warning: #ffdbce;
+  --warning-border: #70371e;
+  --error-bg: #410002;
+  --on-error: #ffdad6;
+  --error-border: color-mix(in srgb, var(--on-error) 26%, var(--surface));
+
+  /* Code surfaces remain charcoal in both themes for stable syntax contrast. */
+  --code-bg: #202630;
+  --code-fg: #e7f2fd;
+  --code-muted: #87929c;
+  --code-accent: #6ab8b4;
+}
+
+/* Responsive typography tokens --------------------------------------------- */
+@media (max-width: 47.999rem) {
+  :root {
+    --type-display-lg: 700 2rem / 2.375rem var(--font-headline);
+    --tracking-display-lg: -0.02em;
+    --type-display-md: 700 1.75rem / 2.125rem var(--font-headline);
+    --tracking-display-md: -0.015em;
+
+    --space-section: 32px;
+    --space-section-lg: 48px;
+    --page-margin: 16px;
+    --header-height: 56px;
+  }
+}

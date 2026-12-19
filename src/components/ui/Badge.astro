@@ -1,0 +1,35 @@
+---
+type Tone = 'neutral' | 'accent' | 'warning' | 'error';
+
+type Props =
+  | {
+      variant: 'badge-numeric';
+      value: string | number;
+      label?: string;
+      tone?: Tone;
+      class?: string;
+    }
+  | {
+      variant: 'badge-dot';
+      label: string;
+      tone?: Tone;
+      class?: string;
+    };
+
+const props = Astro.props as Props;
+const toneClass = props.tone && props.tone !== 'neutral' ? `badge--${props.tone}` : undefined;
+---
+
+{props.variant === 'badge-numeric' ? (
+  <span
+    class:list={['badge', 'badge-numeric', toneClass, props.class]}
+    aria-label={props.label}
+  >
+    {props.value}
+  </span>
+) : (
+  <span class:list={['badge', 'badge-dot', toneClass, props.class]}>
+    <span class="badge-dot__mark" aria-hidden="true" />
+    {props.label}
+  </span>
+)}

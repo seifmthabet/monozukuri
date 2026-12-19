@@ -1,0 +1,12 @@
+---
+const { toc } = Astro.locals.starlightRoute;
+---
+
+<div class="doc-layout" data-has-toc={toc ? '' : undefined}>
+	{toc && (
+		<aside class="doc-layout__aside print:hidden">
+			<slot name="right-sidebar" />
+		</aside>
+	)}
+	<div class="doc-layout__main"><slot /></div>
+</div>

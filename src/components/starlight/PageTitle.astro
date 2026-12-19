@@ -1,0 +1,10 @@
+---
+const { entry } = Astro.locals.starlightRoute;
+const { title, description } = entry.data;
+---
+
+<header class="page-header">
+	<p class="page-header__eyebrow">Documentation</p>
+	<h1 id="_top" data-page-title>{title}</h1>
+	{description && <p class="page-header__description">{description}</p>}
+</header>

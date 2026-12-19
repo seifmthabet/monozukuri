@@ -1,0 +1,13 @@
+---
+import MobileTableOfContents from 'virtual:starlight/components/MobileTableOfContents';
+import TableOfContents from 'virtual:starlight/components/TableOfContents';
+
+const { toc } = Astro.locals.starlightRoute;
+---
+
+{toc && (
+	<>
+		<div class="page-sidebar__mobile"><MobileTableOfContents /></div>
+		<div class="page-sidebar__desktop"><TableOfContents /></div>
+	</>
+)}

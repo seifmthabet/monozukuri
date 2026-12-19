@@ -1,26 +1,69 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
-import starlight from '@astrojs/starlight';
+import { defineConfig } from "astro/config";
+import starlight from "@astrojs/starlight";
 
-// https://astro.build/config
 export default defineConfig({
-	integrations: [
-		starlight({
-			title: 'My Docs',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
-			sidebar: [
-				{
-					label: 'Guides',
-					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
-					],
-				},
-				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
-				},
-			],
-		}),
-	],
+  integrations: [
+    starlight({
+      title: "MONOZUKURI",
+      description:
+        "An Engineering & Technology Academy for learning engineering through understanding and deliberate practice.",
+      tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+      social: [
+        {
+          icon: "github",
+          label: "GitHub",
+          href: "https://github.com/withastro/starlight",
+        },
+      ],
+      sidebar: [
+        {
+          label: "Guides",
+          items: [{ label: "Example Guide", slug: "guides/example" }],
+        },
+        {
+          label: "Reference",
+          items: [{ autogenerate: { directory: "reference" } }],
+        },
+      ],
+      components: {
+        SiteTitle: "./src/components/starlight/SiteTitle.astro",
+        PageTitle: "./src/components/starlight/PageTitle.astro",
+        PageFrame: "./src/components/starlight/PageFrame.astro",
+        TwoColumnContent: "./src/components/starlight/TwoColumnContent.astro",
+        PageSidebar: "./src/components/starlight/PageSidebar.astro",
+        Pagination: "./src/components/starlight/Pagination.astro",
+        Footer: "./src/components/starlight/Footer.astro",
+      },
+      customCss: [
+        "./src/styles/tokens.css",
+        "./src/styles/typography.css",
+        "./src/styles/global.css",
+        "./src/styles/layout.css",
+        "./src/styles/components.css",
+        "./src/styles/content.css",
+      ],
+      head: [
+        {
+          tag: "link",
+          attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "preconnect",
+            href: "https://fonts.gstatic.com",
+            crossorigin: "",
+          },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "stylesheet",
+            href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700&display=swap",
+          },
+        },
+      ],
+    }),
+  ],
 });

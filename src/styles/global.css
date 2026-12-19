@@ -1,0 +1,128 @@
+/* ==========================================================================
+   MONOZUKURI — Global base styles
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--background);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+  background-color: var(--background);
+}
+
+::selection {
+  background-color: var(--soft-accent);
+  color: var(--on-soft-accent);
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 0.18em;
+  transition: color var(--motion-state);
+}
+
+a:hover {
+  color: color-mix(in srgb, var(--primary) 82%, var(--on-background));
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Remove the ring for pointer interactions, keep it for keyboard users. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+hr {
+  border: 0;
+  border-block-start: 1px solid var(--border);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Accessible skip link, aligned with the editorial shell. */
+.sl-skip-link:focus {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--on-surface);
+  box-shadow: var(--sl-shadow-md);
+}
+
+/* Keyboard focus inside code blocks stays visible on the dark surface. */
+.expressive-code :focus-visible,
+pre :focus-visible,
+code :focus-visible {
+  outline-color: var(--code-accent);
+}
+
+/* Anchored headings should not hide behind the fixed header. */
+:target {
+  scroll-margin-top: calc(var(--header-height) + var(--space-6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,125 @@
+/* ==========================================================================
+   MONOZUKURI — Typography
+   Three-family system:
+     Manrope  → architectural headings and display copy
+     Inter    → long-form reading and interface labels
+     JetBrains Mono → inline code, commands, and code blocks
+   ========================================================================== */
+
+html {
+  font-family: var(--font-body);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font: var(--type-body-md);
+  color: var(--on-background);
+  background-color: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--on-background);
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+dt,
+figcaption {
+  text-wrap: pretty;
+}
+
+p {
+  margin: 0;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+small {
+  font: var(--type-body-sm);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-code);
+}
+
+/* Type-role utilities ------------------------------------------------------ */
+.type-display-lg {
+  font: var(--type-display-lg);
+  letter-spacing: var(--tracking-display-lg);
+}
+
+.type-display-md {
+  font: var(--type-display-md);
+  letter-spacing: var(--tracking-display-md);
+}
+
+.type-headline-lg {
+  font: var(--type-headline-lg);
+  letter-spacing: var(--tracking-headline-lg);
+}
+
+.type-headline-md {
+  font: var(--type-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+}
+
+.type-headline-sm {
+  font: var(--type-headline-sm);
+  letter-spacing: var(--tracking-headline-sm);
+}
+
+.type-body-lg {
+  font: var(--type-body-lg);
+}
+
+.type-body-md {
+  font: var(--type-body-md);
+}
+
+.type-body-sm {
+  font: var(--type-body-sm);
+}
+
+.type-label-lg {
+  font: var(--type-label-lg);
+}
+
+.type-label-md {
+  font: var(--type-label-md);
+  letter-spacing: var(--tracking-label-md);
+}
+
+.type-label-sm {
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.type-code-md {
+  font: var(--type-code-md);
+}
+
+.type-code-sm {
+  font: var(--type-code-sm);
+}
