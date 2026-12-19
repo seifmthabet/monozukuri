@@ -1,0 +1,172 @@
+---
+title: Authoring guide
+description: Practical steps for creating articles, notes, sessions, tracks, and exercises, writing validated frontmatter, linking content, previewing, and submitting changes.
+type: page
+sidebar:
+  label: Authoring guide
+  order: 2
+---
+
+This guide walks through the authoring workflow from a blank file to a submitted change. Read the [Contributing overview](/contributing/) for the content model and publication rules first.
+
+## Quick workflow
+
+1. Choose the content type from the table below.
+2. Copy its template from `templates/` into `src/content/docs/` at the destination path and rename it with a lowercase kebab-case slug.
+3. Replace the frontmatter placeholders and write the document in the MONOZUKURI voice.
+4. Run `npm run check`, then preview with `npm run dev`.
+5. Run `npm run build` before submitting to validate the full production output.
+6. Commit the change on a branch and open a pull request.
+
+| To create | Copy this template | To this destination |
+| --- | --- | --- |
+| Knowledge Base article | `templates/knowledge-base-article.md` | `src/content/docs/knowledge-base/<discipline>/<slug>.md` |
+| Learning Track | `templates/learning-track.md` | `src/content/docs/learning-tracks/<slug>.md` |
+| Session | `templates/session.mdx` | `src/content/docs/sessions/<nn>-<slug>.mdx` |
+| Note | `templates/note.md` | `src/content/docs/notes/<slug>.md` |
+| Practical Exercise | `templates/practical-exercise.mdx` | `src/content/docs/exercises/<slug>.mdx` |
+
+The destination path becomes the public URL: drop the `src/content/docs/` prefix, drop the file extension, and add a trailing slash. For example, `src/content/docs/notes/why-http-is-stateless.md` is published at `/notes/why-http-is-stateless/`.
+
+Use `.mdx` when you need Astro components in the body; `.md` is sufficient for ordinary Markdown.
+
+## 1. Create a Knowledge Base article
+
+1. Choose a stable discipline folder such as `knowledge-base/programming-fundamentals/`, `knowledge-base/databases/`, or `knowledge-base/backend-engineering/`. Create it if needed. For a new discipline, add a labeled group to `astro.config.mjs` under **Knowledge Base** that autogenerates from that directory, for example label `Backend Engineering` with `autogenerate: { directory: "knowledge-base/backend-engineering" }`.
+2. Copy `templates/knowledge-base-article.md` to `src/content/docs/knowledge-base/<discipline>/<topic-slug>.md` and use `type: knowledge-base`.
+3. Follow the six MONOZUKURI lenses in the template: **Problem**, **Motivation**, **Theory**, **Mechanics**, **Implementation**, and **Engineering judgment**. Every lens does not need equal length, but the article should explain why the idea exists, how it works, how to apply it, and what it costs.
+4. Keep the article reusable outside any training season or session. Link to a session or exercise if relevant, but do not make the explanation depend on them.
+5. Link related notes, exercises, or sessions in `related` rather than copying their material.
+
+## 2. Create a Note
+
+1. Copy `templates/note.md` to `src/content/docs/notes/<slug>.md` and use `type: note`.
+2. Keep it short and focused: an observation, a useful explanation, or a reference with enough context to be useful later.
+3. Notes do not need the full six-lens structure. Use the sections that help the reader, and link to a reusable article when the full explanation already exists.
+4. Add `related` links so readers can move between the note and the longer material.
+
+## 3. Create a Learning Track
+
+1. Copy `templates/learning-track.md` to `src/content/docs/learning-tracks/<slug>.md` and use `type: learning-track`.
+2. Describe the audience, outcomes, and the deliberate order of study.
+3. Link to existing Knowledge Base articles, sessions, and exercises instead of duplicating their contents. If a needed article does not exist yet, write that article first or link only to documents that exist.
+4. Use `related` for the main entry points to the track.
+
+## 4. Create a Session page
+
+1. Copy `templates/session.mdx` to `src/content/docs/sessions/<nn>-<slug>.mdx`, where `<nn>` is a zero-padded sequence such as `02`.
+2. Set `type: session` and `sessionNumber` to the matching positive whole number, for example `sessionNumber: 2`. `sessionNumber` is required for sessions and displayed as `Session 02`.
+3. Optionally set `track` to the slug of the Learning Track the session belongs to.
+4. Include a session overview, learning objectives, topics covered, reusable preparation links, practical work, references, and any public session-specific notes.
+5. Link to the reusable Knowledge Base articles and exercises. Do not paste their explanations into the session page.
+6. The session template imports existing educational panels (`.astro` files). Adjust the relative import path if you place the file in a nested folder; from `sessions/` the path to `src/components/` is `../../../components/`.
+
+## 5. Create a Practical Exercise
+
+1. Copy `templates/practical-exercise.mdx` to `src/content/docs/exercises/<slug>.mdx` and use `type: exercise`.
+2. Set `difficulty` to `beginner`, `intermediate`, or `advanced`, and optionally set `track` to the related Learning Track slug.
+3. State the problem, requirements, constraints, hints, expected outcome, and related documentation. Make the constraints specific enough that a learner can tell whether they met them.
+4. Link related Knowledge Base articles and sessions in `related` as well as in the body where useful.
+5. Do not include credentials, private endpoints, or personal data in instructions or examples.
+
+## Write frontmatter
+
+Every file starts with YAML between `---` fences. The schema validates fields at build time and rejects unknown keys. Here is a typical content document:
+
+```yaml
+---
+title: Inspect a Request with curl
+description: Send one HTTPS request and separate transport evidence from application behavior.
+type: exercise
+author: "Your Name"
+contributors:
+  - "Reviewer Name"
+publishedAt: "2026-12-19"
+updatedAt: "2026-12-20"
+difficulty: beginner
+track: learning-tracks/backend-engineering
+related:
+  - knowledge-base/backend-engineering/http-request-lifecycle
+  - sessions/01-the-request-path
+---
+```
+
+Field rules:
+
+- **All documents:** `title`, `description`, and `type` are required. `type` must be `knowledge-base`, `learning-track`, `session`, `note`, `exercise`, or `page`.
+- **Content documents (all types except `page`):** `author` and `publishedAt` are required.
+- **Dates:** use quoted ISO `YYYY-MM-DD`; `updatedAt` needs `publishedAt` and cannot be earlier. Invalid calendar dates fail validation.
+- **Sessions:** `sessionNumber` is required and must be a positive whole number. Do not use it on other types.
+- **Tracks:** `track` is optional for Knowledge Base, session, note, and exercise documents and must reference a published learning-track slug.
+- **Related links:** `related` is an array of unique docs slugs without a leading slash or extension.
+- **`type: page`:** use this for site pages such as contributor docs. `author` and `publishedAt` are optional, while `sessionNumber`, `track`, and `difficulty` are not allowed.
+- **Draft:** set `draft: true` to hide an unfinished document from the production build. It still appears in local development.
+
+If a build reports a schema error, fix the named file and field. Never weaken the schema to accept a typo or a malformed date.
+
+## Link related documents
+
+There are two complementary ways to link content without copying it:
+
+1. **Related cards:** list docs slugs in `related` frontmatter. The page footer renders a Related content section with the title, type label, and description of each target. Missing, self-referencing, or draft targets in a published document fail the production build.
+2. **Inline links:** write ordinary Markdown links to absolute site paths, such as `[The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/)`. Use inline links when the reader needs the reference at a specific point in the explanation.
+
+Use `track` when an article, note, session, or exercise should expose its Learning Track relationship in the page metadata. A Learning Track itself should link to reusable articles in its sequence; a session or exercise should link back to the article it applies.
+
+## Add images and diagrams
+
+- Put content images in `src/assets/` so Astro can optimize them. Reference them from Markdown with a path relative to the document. For a file in `knowledge-base/backend-engineering/`, that looks like `../../../../assets/request-path.svg`; adjust the number of `../` segments for the document's depth.
+- Use `public/` only for shared static assets that do not need optimization, such as a favicon. Reference those with a root path such as `/favicon.svg`.
+- Export diagrams as SVG, PNG, or WebP instead of embedding large scripts or remote iframes. There is no Mermaid rendering integration configured; keep diagrams as image assets or express relationships with Markdown tables and code blocks.
+- Write alt text that communicates the point of the image, for example: `![A request crossing DNS, TCP/TLS, HTTP, and application boundaries](../../../../assets/request-path.svg)`. If the diagram contains text the reader needs, repeat the essential information in prose or a table.
+- Do not include secrets, private infrastructure names, or personal data in screenshots or diagrams.
+
+## Use code blocks
+
+Use fenced code blocks with a language identifier so syntax highlighting and the copy button work:
+
+````md
+```ts title="server/handler.ts"
+export function handle(raw: string) {
+  return JSON.parse(raw);
+}
+```
+````
+
+Keep examples small enough to read in the article. Prefer one focused snippet over a full file, use comments to explain non-obvious intent, and never paste credentials or real tokens. Inline code such as `npm run check` uses single backticks.
+
+## Preview and validate locally
+
+Install dependencies once, then use the development server while writing:
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Astro. Draft documents are available in development with a draft notice. Before sharing or opening a pull request, run:
+
+```bash
+npm run check
+npm run build
+npm run preview
+```
+
+`npm run check` runs Astro and TypeScript checks. `npm run build` validates frontmatter and cross-references, excludes drafts, generates the static site, and builds the Pagefind search index. `npm run preview` serves the production build so you can verify that the draft is absent and the page appears in navigation and search. Use a temporary draft to verify exclusion if needed, then remove or publish it.
+
+## Submit changes through Git
+
+Work on a branch, review the diff, and open a pull request:
+
+```bash
+git switch -c docs/your-change
+git status
+git diff
+git add src/content/docs/path/to/your-document.md
+git commit -m "docs: add your document"
+git push -u origin docs/your-change
+```
+
+Include templates or component changes in the same commit only when they are part of the change. In the pull request, explain what the document teaches and which pages it links to. The repository's CI workflow runs a clean install, `npm run check`, and `npm run build` on pushes and pull requests.
+
+Remember that publishing is public: a merged document becomes part of the static site and search index. Drafts are not access control, and Git history or repository access is separate from website visibility. Never commit secrets or private information.

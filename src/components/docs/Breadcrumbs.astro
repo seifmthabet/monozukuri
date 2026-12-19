@@ -1,0 +1,60 @@
+---
+type Crumb = { label: string; href?: string };
+
+const { sidebar, entry } = Astro.locals.starlightRoute;
+type SidebarEntry = (typeof sidebar)[number];
+
+function findTrail(
+  entries: SidebarEntry[],
+  trail: Crumb[] = [],
+): Crumb[] | undefined {
+  for (const item of entries) {
+    if (item.type === "group") {
+      const nested = findTrail(item.entries, [
+        ...trail,
+        { label: item.label },
+      ]);
+      if (nested) return nested;
+    } else if (item.isCurrent) {
+      return [...trail, { label: item.label, href: item.href }];
+    }
+  }
+
+  return undefined;
+}
+
+const trail = findTrail(sidebar) ?? [{ label: entry.data.title }];
+if (trail.length > 0) {
+  trail[trail.length - 1] = {
+    label: entry.data.title,
+    href: trail[trail.length - 1].href,
+  };
+}
+
+const rawCrumbs: Crumb[] = [{ label: "Home", href: "/" }, ...trail];
+const crumbs = rawCrumbs.filter(
+  (crumb, index) =>
+    index === 0 || crumb.label !== rawCrumbs[index - 1]?.label,
+);
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol class="breadcrumbs__list">
+    {
+      crumbs.map((crumb, index) => {
+        const isCurrent = index === crumbs.length - 1;
+        return (
+          <li class="breadcrumbs__item">
+            {crumb.href && !isCurrent ? (
+              <a href={crumb.href}>{crumb.label}</a>
+            ) : (
+              <span aria-current={isCurrent ? "page" : undefined}>
+                {crumb.label}
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

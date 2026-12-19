@@ -1,0 +1,68 @@
+---
+import { getCollection } from "astro:content";
+import Card from "../ui/Card.astro";
+import { contentEntryHref, getContentTypeLabel } from "../../utils/content";
+
+const { entry } = Astro.locals.starlightRoute;
+// Starlight's synthetic 404 fallback does not pass through the docs schema.
+const relatedSlugs = Array.isArray(entry.data.related)
+  ? entry.data.related
+  : [];
+const docs = await getCollection("docs");
+const docsById = new Map(docs.map((doc) => [doc.id, doc]));
+const currentIsDraft = entry.data.draft === true;
+
+const related = relatedSlugs.map((slug) => {
+  if (slug === entry.id) {
+    throw new Error(
+      `Related content for "${entry.id}" cannot reference the page itself.`,
+    );
+  }
+
+  const doc = docsById.get(slug);
+
+  if (!doc) {
+    throw new Error(
+      `Related content "${slug}" referenced by "${entry.id}" was not found. Check the \`related\` slug in frontmatter.`,
+    );
+  }
+
+  if (doc.data.draft && !currentIsDraft) {
+    throw new Error(
+      `Related content "${slug}" referenced by "${entry.id}" is a draft. Publish it or remove it from \`related\`.`,
+    );
+  }
+
+  return doc;
+});
+---
+
+{
+  related.length > 0 && (
+    <section
+      class="related-content"
+      aria-labelledby="related-content-title"
+      data-pagefind-ignore
+    >
+      <h2 class="related-content__title" id="related-content-title">
+        Related content
+      </h2>
+      <div class="related-content__grid">
+        {related.map((doc) => (
+          <Card
+            variant="card-interactive"
+            href={contentEntryHref(doc.id)}
+            title={doc.data.title}
+            eyebrow={getContentTypeLabel(
+              doc.data.type,
+              doc.data.sessionNumber,
+            )}
+            headingLevel={3}
+          >
+            <p>{doc.data.description}</p>
+          </Card>
+        ))}
+      </div>
+    </section>
+  )
+}

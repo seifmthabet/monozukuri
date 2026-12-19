@@ -1,0 +1,57 @@
+---
+title: "Exercise title"
+description: "Describe the concrete task and the evidence a successful learner will produce."
+type: exercise
+author: "Your Name"
+contributors: []
+publishedAt: "YYYY-MM-DD"
+updatedAt: "YYYY-MM-DD"
+difficulty: beginner
+# track: learning-tracks/<track-slug>
+related:
+  - knowledge-base/<discipline>/<article-slug>
+---
+
+import Prerequisites from "../../../components/teaching/Prerequisites.astro";
+import FurtherReading from "../../../components/teaching/FurtherReading.astro";
+
+<Prerequisites id="prerequisites" title="Before you start">
+Read [Article title](/knowledge-base/<discipline>/<article-slug>/) or review the related session. List the tools and starting knowledge the learner needs.
+</Prerequisites>
+
+## Problem statement
+
+Describe the situation and the task in concrete terms. The learner should know what they are trying to find out or produce, not just which command to type.
+
+## Requirements
+
+- State the first observable requirement.
+- State the second observable requirement.
+- State the evidence the learner should produce.
+
+## Constraints
+
+- State what must not be changed or used.
+- State the allowed scope and safety limits.
+- Do not include credentials, private endpoints, or personal data.
+
+## Hints
+
+### Hint 1 — First nudge
+
+Offer a small clue without giving away the whole solution.
+
+### Hint 2 — Evidence to inspect
+
+Point to the observation or tool that makes the next step clearer.
+
+## Expected outcome
+
+Describe what a successful submission contains and how the learner can check it. Include the reasoning or explanation expected, not only a final answer.
+
+<FurtherReading id="further-reading" title="Related documentation">
+- [Article title](/knowledge-base/<discipline>/<article-slug>/)
+- Add a public reference with a short note about why it helps.
+</FurtherReading>
+
+<!-- Adjust import paths if the exercise file is nested deeper than src/content/docs/exercises/. -->

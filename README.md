@@ -39,29 +39,39 @@ Node.js `>=22.23.4` is required by the installed Astro version.
 ├── astro.config.mjs        # Starlight config, sidebar, components, custom CSS, fonts
 ├── ec.config.mjs           # Expressive Code charcoal theme configuration
 ├── DESIGN.md               # MONOZUKURI design system and tokens
-├── ARCHITECTURE.md         # v1.0 architecture decisions and extension points
+├── ARCHITECTURE.md         # v1.0 architecture, content model, and extension points
 ├── public/                 # Static assets (currently the placeholder favicon)
+├── templates/              # Copyable Markdown/MDX templates for each content type
 ├── src/
 │   ├── assets/             # Source images optimized by Astro
 │   ├── components/
+│   │   ├── docs/           # Breadcrumbs, content metadata, related content
 │   │   ├── starlight/      # Starlight shell overrides
 │   │   ├── teaching/       # Educational content components
 │   │   └── ui/             # Alert, Badge, Button, Card, Searchbar
 │   ├── content/
 │   │   └── docs/           # Markdown/MDX documentation routes
-│   ├── content.config.ts   # Docs content collection
-│   └── styles/             # Tokens, typography, global, layout, components, content CSS
+│   │       ├── contributing/      # Content model and authoring guide
+│   │       ├── exercises/         # Practical exercises
+│   │       ├── knowledge-base/    # Reusable articles by discipline/topic
+│   │       ├── learning-tracks/   # Ordered learning paths
+│   │       ├── notes/             # Short technical notes
+│   │       └── sessions/          # Academy session materials
+│   ├── content.config.ts   # Extended Starlight docs collection schema
+│   ├── styles/             # Tokens, typography, global, layout, components, content CSS
+│   └── utils/content.ts    # Content type labels, dates, links, reading time
 └── tsconfig.json
 ```
 
 ## Authoring docs
 
-- Place `.md` or `.mdx` files under `src/content/docs/`. File paths become routes.
-- Every page needs Starlight frontmatter (`title`, optional `description`, `template`, etc.).
-- Use `src/assets/` for images imported/optimized by Astro, and `public/` for shared static assets such as favicons.
+- Read the contributor overview at [`src/content/docs/contributing/index.md`](src/content/docs/contributing/index.md) for the content model, frontmatter rules, related links, and public publishing rules.
+- Follow the step-by-step recipes in [`src/content/docs/contributing/authoring-guide.md`](src/content/docs/contributing/authoring-guide.md) to create an article, track, session, note, or exercise.
+- Copy the matching starting file from [`templates/`](templates/) into `src/content/docs/` and replace the placeholders.
+- Use `src/assets/` for content images optimized by Astro, and `public/` for shared static assets such as favicons.
 - Use `DESIGN.md` and the existing components in `src/components/` rather than introducing parallel styles or UI libraries.
 - Current pages under `src/content/docs/` are starter placeholders from the initial scaffold and should be replaced as the v1.0 information architecture is implemented.
 
 ## Status
 
-This repository is at the product-foundation stage. See `ARCHITECTURE.md` for current capabilities, open release decisions, and the planned v1.0 implementation sequence.
+This repository is at the product-foundation stage with the v1.0 content architecture, frontmatter validation, authoring docs, templates, and representative samples in place. See `ARCHITECTURE.md` for decisions, verification, and remaining release work.

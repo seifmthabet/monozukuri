@@ -1,0 +1,69 @@
+---
+title: The HTTP Request Lifecycle
+description: Trace how a browser request becomes a server response, and where each layer can add latency, fail, or change meaning.
+type: knowledge-base
+author: "MONOZUKURI Engineering"
+publishedAt: "2026-12-19"
+updatedAt: "2026-12-20"
+difficulty: beginner
+related:
+  - notes/why-http-is-stateless
+  - exercises/curl-request-inspection
+---
+
+import Alert from "../../../../components/ui/Alert.astro";
+
+## Problem
+
+A request that "sometimes fails" rarely fails in one place. DNS may fail before a packet is sent, a connection may time out, a proxy may return an error, or the application may return `500` after doing partial work. Without a model of the whole path, debugging becomes guesswork.
+
+## Motivation
+
+Engineers need a mental model that separates transport, protocol, and application behavior. That separation tells us which evidence to collect: a timeout is not the same failure as a `404`, and neither is the same as a malformed JSON body.
+
+## Theory
+
+HTTP is a stateless request/response protocol. A client sends a method, a target, headers, and an optional body. A server responds with a status, headers, and an optional body.
+
+Each request is independent at the protocol level. If an application needs continuity — a login, a cart, a retry-safe operation — it must represent that continuity explicitly through identifiers, tokens, or stored state.
+
+## Mechanics
+
+A request crosses several boundaries:
+
+| Stage | What happens | Typical failure |
+| --- | --- | --- |
+| Name resolution | A hostname becomes an IP address through DNS. | Unknown host or stale record. |
+| Connection setup | TCP and, for HTTPS, TLS establish a secure channel. | Refused connection or certificate error. |
+| Request delivery | Headers and body travel to the origin or proxy. | Timeout, reset, or oversized payload. |
+| Application handling | Routing, validation, business logic, and storage run. | Validation error, unhandled exception, slow dependency. |
+| Response delivery | Status, headers, and body return to the client. | Truncated response or client timeout. |
+
+Proxies and load balancers can add their own status responses. A `502` from a gateway means the gateway could not get a valid response from its upstream; it does not prove the application code ran.
+
+## Implementation
+
+A small client request makes the separate outcomes visible:
+
+```ts
+const response = await fetch("https://api.example.com/health", {
+  headers: { Accept: "application/json" },
+  signal: AbortSignal.timeout(2_000),
+});
+
+if (!response.ok) {
+  throw new Error(`Request failed with status ${response.status}`);
+}
+
+const payload = await response.json();
+```
+
+The timeout aborts the exchange. The status check distinguishes an HTTP error from a successful one, and parsing the body can still fail if the response is not JSON.
+
+<Alert variant="info" title="Retries need a contract">
+  Retrying is only safe when the operation is idempotent or has an idempotency key. A timeout does not tell you whether the server finished its work.
+</Alert>
+
+## Engineering judgment
+
+Stateless request handling makes services easier to scale and reason about, but it pushes state into databases, caches, tokens, or edge layers. Each option has a cost: shared storage adds a dependency, while client-held state adds trust and expiry concerns. Start by making failures observable at each boundary, then decide where state belongs.

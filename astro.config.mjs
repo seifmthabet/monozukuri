@@ -18,12 +18,47 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: "Guides",
-          items: [{ label: "Example Guide", slug: "guides/example" }],
+          label: "Knowledge Base",
+          items: [
+            {
+              label: "Backend Engineering",
+              items: [
+                {
+                  autogenerate: {
+                    directory: "knowledge-base/backend-engineering",
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
-          label: "Reference",
-          items: [{ autogenerate: { directory: "reference" } }],
+          label: "Learning Tracks",
+          items: [{ autogenerate: { directory: "learning-tracks" } }],
+        },
+        {
+          label: "Sessions",
+          items: [{ autogenerate: { directory: "sessions" } }],
+        },
+        {
+          label: "Notes",
+          items: [{ autogenerate: { directory: "notes" } }],
+        },
+        {
+          label: "Practical Exercises",
+          items: [{ autogenerate: { directory: "exercises" } }],
+        },
+        {
+          label: "Contributing",
+          items: [{ autogenerate: { directory: "contributing" } }],
+        },
+        {
+          label: "Starter Examples",
+          collapsed: true,
+          items: [
+            { label: "Example Guide", slug: "guides/example" },
+            { label: "Example Reference", slug: "reference/example" },
+          ],
         },
       ],
       components: {

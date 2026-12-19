@@ -1,0 +1,64 @@
+---
+title: Inspect a Request with curl
+description: Send one HTTPS request, separate transport and application evidence, and explain what the response can and cannot prove.
+type: exercise
+difficulty: beginner
+track: learning-tracks/backend-engineering
+author: "MONOZUKURI Engineering"
+publishedAt: "2026-12-19"
+related:
+  - knowledge-base/backend-engineering/http-request-lifecycle
+  - sessions/01-the-request-path
+---
+
+import Prerequisites from "../../../components/teaching/Prerequisites.astro";
+import FurtherReading from "../../../components/teaching/FurtherReading.astro";
+
+<Prerequisites id="prerequisites" title="Before you start">
+Read [The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/) or review the recording of [Session 01 — The Request Path](/sessions/01-the-request-path/). You only need a terminal with `curl` and a public HTTPS endpoint.
+</Prerequisites>
+
+## Problem statement
+
+A teammate reports that an API call "was slow and then failed." You need to describe what actually happened using evidence from one request rather than guessing.
+
+## Requirements
+
+- Send one `GET` request to a public HTTPS endpoint that does not require authentication.
+- Capture the status line, response headers, and response body separately.
+- Record the total time and identify at least one stage where delay or failure could have occurred.
+- Explain whether the response proves that application code ran.
+
+## Constraints
+
+- Use one request per attempt and keep the command short enough to review.
+- Do not send tokens, cookies, or personal data.
+- Do not retry a failed request until you have written down what the first response showed.
+
+## Hints
+
+### Hint 1 — Separate headers and body
+
+Use `curl -i` to include response headers, or `curl -sS -D headers.txt -o body.txt` to keep them in separate files.
+
+### Hint 2 — Measure the exchange
+
+`curl -w "\nstatus=%{http_code} time=%{time_total}s\n"` prints the status and total time after the response.
+
+### Hint 3 — Distinguish evidence from interpretation
+
+A `200` status shows that an HTTP response was received; it does not prove every downstream dependency is healthy. A gateway error shows that the gateway did not receive a valid upstream response; it does not identify the failing line of code.
+
+## Expected outcome
+
+A short written observation containing:
+
+1. The request method and URL.
+2. The HTTP status and one relevant response header.
+3. The total elapsed time.
+4. One failure mode from the request path that the response rules out, and one it does not.
+
+<FurtherReading id="further-reading" title="Related documentation">
+- [The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/)
+- [curl documentation](https://curl.se/docs/manpage.html)
+</FurtherReading>

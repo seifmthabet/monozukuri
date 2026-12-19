@@ -1,0 +1,110 @@
+---
+import { getCollection } from "astro:content";
+import {
+  contentEntryHref,
+  estimateReadingMinutes,
+  formatContentDate,
+} from "../../utils/content";
+
+const { entry } = Astro.locals.starlightRoute;
+const {
+  author,
+  publishedAt,
+  updatedAt,
+  difficulty,
+  track,
+  draft,
+} = entry.data;
+// Starlight's synthetic 404 fallback does not pass through the docs schema.
+const contributors = Array.isArray(entry.data.contributors)
+  ? entry.data.contributors
+  : [];
+
+let trackEntry;
+
+if (track) {
+  const docs = await getCollection("docs");
+  trackEntry = docs.find((doc) => doc.id === track);
+
+  if (!trackEntry) {
+    throw new Error(
+      `Learning track "${track}" referenced by "${entry.id}" was not found. Check the \`track\` slug in frontmatter.`,
+    );
+  }
+
+  if (trackEntry.data.type !== "learning-track") {
+    throw new Error(
+      `\`track\` in "${entry.id}" must reference a learning-track document; "${track}" is a ${trackEntry.data.type}.`,
+    );
+  }
+
+  if (trackEntry.data.draft && !draft) {
+    throw new Error(
+      `Learning track "${track}" referenced by "${entry.id}" is a draft. Publish it or remove the \`track\` reference.`,
+    );
+  }
+}
+
+const readingMinutes = estimateReadingMinutes(entry.body);
+const showUpdated = updatedAt && updatedAt !== publishedAt;
+const hasMeta = Boolean(
+  author ||
+    contributors.length > 0 ||
+    publishedAt ||
+    updatedAt ||
+    difficulty ||
+    trackEntry ||
+    readingMinutes,
+);
+const difficultyLabel = difficulty
+  ? `${difficulty.charAt(0).toUpperCase()}${difficulty.slice(1)}`
+  : undefined;
+---
+
+{
+  hasMeta && (
+    <div class="page-meta">
+      {author && (
+        <span class="page-meta__item">
+          <span class="page-meta__label">Author</span>
+          {author}
+        </span>
+      )}
+      {contributors.length > 0 && (
+        <span class="page-meta__item">
+          <span class="page-meta__label">Contributors</span>
+          {contributors.join(", ")}
+        </span>
+      )}
+      {publishedAt && (
+        <span class="page-meta__item">
+          <span class="page-meta__label">Published</span>
+          <time datetime={publishedAt}>{formatContentDate(publishedAt)}</time>
+        </span>
+      )}
+      {showUpdated && (
+        <span class="page-meta__item">
+          <span class="page-meta__label">Updated</span>
+          <time datetime={updatedAt}>{formatContentDate(updatedAt!)}</time>
+        </span>
+      )}
+      {difficultyLabel && (
+        <span class="page-meta__item">
+          <span class="page-meta__label">Level</span>
+          {difficultyLabel}
+        </span>
+      )}
+      {trackEntry && (
+        <span class="page-meta__item">
+          <span class="page-meta__label">Track</span>
+          <a href={contentEntryHref(trackEntry.id)}>
+            {trackEntry.data.title}
+          </a>
+        </span>
+      )}
+      {readingMinutes && (
+        <span class="page-meta__item">{readingMinutes} min read</span>
+      )}
+    </div>
+  )
+}

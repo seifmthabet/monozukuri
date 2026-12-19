@@ -1,10 +1,18 @@
 ---
+import Breadcrumbs from "../docs/Breadcrumbs.astro";
+import ContentMeta from "../docs/ContentMeta.astro";
+import { getContentTypeLabel } from "../../utils/content";
+
 const { entry } = Astro.locals.starlightRoute;
-const { title, description } = entry.data;
+const { title, description, type, sessionNumber } = entry.data;
+// Starlight's synthetic 404 fallback does not pass through the docs schema.
+const eyebrow = getContentTypeLabel(type ?? "page", sessionNumber);
 ---
 
 <header class="page-header">
-	<p class="page-header__eyebrow">Documentation</p>
-	<h1 id="_top" data-page-title>{title}</h1>
-	{description && <p class="page-header__description">{description}</p>}
+  <Breadcrumbs />
+  <p class="page-header__eyebrow">{eyebrow}</p>
+  <h1 id="_top" data-page-title>{title}</h1>
+  {description && <p class="page-header__description">{description}</p>}
+  <ContentMeta />
 </header>

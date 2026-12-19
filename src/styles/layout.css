@@ -367,6 +367,49 @@ site-search dialog::backdrop {
   gap: var(--space-3);
 }
 
+.breadcrumbs {
+  margin-block-end: var(--space-1);
+  font: var(--type-body-sm);
+}
+
+.breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs__item {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--secondary-text);
+}
+
+.breadcrumbs__item + .breadcrumbs__item::before {
+  color: var(--border-strong);
+  content: "/";
+}
+
+.breadcrumbs a {
+  color: var(--secondary-text);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--on-background);
+  font-weight: 500;
+}
+
 .page-header__eyebrow {
   margin: 0;
   color: var(--primary);
@@ -387,6 +430,37 @@ site-search dialog::backdrop {
   margin: 0;
   color: var(--secondary-text);
   font: var(--type-body-lg);
+}
+
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  color: var(--secondary-text);
+  font: var(--type-body-sm);
+}
+
+.page-meta__item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.page-meta__label {
+  color: var(--secondary-text);
+  font: var(--type-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+  text-transform: uppercase;
+}
+
+.page-meta time {
+  color: var(--on-background);
+}
+
+.page-meta a {
+  color: var(--primary);
+  font-weight: 500;
 }
 
 /* Table of contents ------------------------------------------------------ */
@@ -676,6 +750,34 @@ site-search dialog::backdrop {
 
 .doc-footer__meta a {
   color: var(--primary);
+}
+
+/* Related content -------------------------------------------------------- */
+.related-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.related-content__title {
+  margin: 0;
+  color: var(--on-background);
+  font: var(--type-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+}
+
+.related-content__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+}
+
+.related-content__grid .card {
+  padding: var(--space-5);
+}
+
+.related-content__grid .card__content p {
+  margin: 0;
 }
 
 .doc-footer__note {

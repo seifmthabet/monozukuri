@@ -1,0 +1,54 @@
+---
+title: The Request Path
+description: Session 01 traces a request across browser, network, and server boundaries, then turns that model into practical debugging habits.
+type: session
+sessionNumber: 1
+track: learning-tracks/backend-engineering
+author: "MONOZUKURI Engineering"
+publishedAt: "2026-12-19"
+updatedAt: "2026-12-20"
+difficulty: beginner
+related:
+  - knowledge-base/backend-engineering/http-request-lifecycle
+  - exercises/curl-request-inspection
+---
+
+import LearningObjectives from "../../../components/teaching/LearningObjectives.astro";
+import PracticalExercise from "../../../components/teaching/PracticalExercise.astro";
+
+## Session overview
+
+This session turns the request lifecycle into a diagnostic sequence. We trace one request from intent to response and ask what each layer can prove — and what it cannot.
+
+<LearningObjectives id="learning-objectives" title="Learning objectives">
+- Describe how name resolution, connection setup, HTTP semantics, and application handling divide responsibility.
+- Identify where latency or failure can enter the request path.
+- Use status, headers, and body as separate pieces of evidence.
+- Explain why a timeout does not reveal whether server-side work completed.
+</LearningObjectives>
+
+## Topics covered
+
+- The difference between transport success and application success.
+- Where proxies and load balancers add responses or latency.
+- Why stateless protocol semantics still allow stateful applications.
+- Reading status codes and response headers before changing code.
+
+## Reusable preparation
+
+Read [The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/) before the session. We will refer to its stages rather than repeat the full explanation here.
+
+## Practical work
+
+<PracticalExercise id="session-practice" title="Inspect one exchange" eyebrow="Hands-on">
+Complete [Inspect a Request with curl](/exercises/curl-request-inspection/) during or after the session. Bring one observation about status, headers, or timing to the group discussion.
+</PracticalExercise>
+
+## Additional references
+
+- [MDN Web Docs: HTTP overview](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview)
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+
+## Session notes
+
+Bring a terminal with `curl` installed. Use only public endpoints, and keep credentials out of shell history and screenshots.
