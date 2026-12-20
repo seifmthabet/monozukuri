@@ -45,6 +45,172 @@ const { hasSidebar } = Astro.locals.starlightRoute;
 </div>
 
 <script>
+  const searchRoot = document.querySelector<HTMLElement>("site-search");
+
+  if (searchRoot) {
+    const dialog = searchRoot.querySelector<HTMLDialogElement>("dialog");
+    const openButton = searchRoot.querySelector<HTMLButtonElement>(
+      "button[data-open-modal]",
+    );
+    const closeButton = searchRoot.querySelector<HTMLButtonElement>(
+      "button[data-close-modal]",
+    );
+    const emptyStateId = "search-empty-state";
+    const noResultsHintClass = "search-no-results-hint";
+
+    if (dialog) dialog.setAttribute("aria-label", "Search documentation");
+    if (closeButton) {
+      closeButton.textContent = "Close";
+      closeButton.setAttribute("aria-label", "Close search");
+    }
+
+    const getInput = () =>
+      searchRoot.querySelector<HTMLInputElement>(".pagefind-ui__search-input");
+
+    const getResultLinks = () =>
+      Array.from(
+        searchRoot.querySelectorAll<HTMLAnchorElement>(
+          ".pagefind-ui__result-link",
+        ),
+      ).filter((link) => link.offsetParent !== null);
+
+    const syncEmptyState = () => {
+      const input = getInput();
+      const hint = searchRoot.querySelector<HTMLElement>(`#${emptyStateId}`);
+      if (!input || !hint) return;
+      hint.hidden = input.value.trim().length > 0;
+    };
+
+    const ensureEmptyState = () => {
+      const frame = dialog?.querySelector<HTMLElement>(".dialog-frame");
+      const container = frame?.querySelector<HTMLElement>(".search-container");
+      if (!frame || !container || frame.querySelector(`#${emptyStateId}`)) return;
+
+      const hint = document.createElement("div");
+      hint.id = emptyStateId;
+      hint.className = "search-empty-state";
+      const text = document.createElement("p");
+      text.textContent =
+        "Search Knowledge Base articles, notes, sessions, learning tracks, and practical exercises.";
+      const keys = document.createElement("p");
+      keys.className = "search-empty-state__hint";
+      keys.textContent =
+        "Type a few words to search titles and page text. Use the Up and Down arrow keys to move through results, Enter to open one, and Escape to close.";
+      hint.append(text, keys);
+      container.after(hint);
+    };
+
+    const syncResultsAccessibility = () => {
+      const message = searchRoot.querySelector<HTMLElement>(
+        ".pagefind-ui__message",
+      );
+      const resultsList = searchRoot.querySelector<HTMLElement>(
+        ".pagefind-ui__results",
+      );
+      if (message) {
+        message.setAttribute("role", "status");
+        message.setAttribute("aria-live", "polite");
+      }
+      if (resultsList) resultsList.setAttribute("aria-label", "Search results");
+
+      const hint = searchRoot.querySelector<HTMLElement>(`.${noResultsHintClass}`);
+      const hasResults = Boolean(searchRoot.querySelector(".pagefind-ui__result"));
+      const messageText = message?.textContent?.trim() ?? "";
+      const noResults = messageText.startsWith("No results");
+
+      if (noResults && !hasResults) {
+        if (!hint && message?.parentElement) {
+          const nextHint = document.createElement("p");
+          nextHint.className = noResultsHintClass;
+          nextHint.textContent =
+            "Try a shorter keyword, check the spelling, or browse the Knowledge Base and Learning Tracks.";
+          message.after(nextHint);
+        }
+      } else if (hint) {
+        hint.remove();
+      }
+    };
+
+    const enhanceInput = () => {
+      const input = getInput();
+      if (!input) return;
+      syncEmptyState();
+      if (input.dataset.searchEnhanced === "true") return;
+      input.dataset.searchEnhanced = "true";
+      input.setAttribute("aria-label", "Search documentation");
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("spellcheck", "false");
+      input.addEventListener("input", syncEmptyState);
+      input.addEventListener("focus", syncEmptyState);
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowDown") return;
+        const links = getResultLinks();
+        if (links.length === 0) return;
+        event.preventDefault();
+        links[0].focus();
+        links[0].scrollIntoView({ block: "nearest" });
+      });
+    };
+
+    searchRoot.addEventListener("keydown", (event) => {
+      const target = event.target;
+      if (
+        !(target instanceof HTMLAnchorElement) ||
+        !target.matches(".pagefind-ui__result-link")
+      ) {
+        return;
+      }
+
+      const links = getResultLinks();
+      const index = links.indexOf(target);
+      if (index === -1) return;
+
+      if (event.key === "ArrowUp" && index === 0) {
+        event.preventDefault();
+        getInput()?.focus();
+        return;
+      }
+
+      let nextIndex: number | undefined;
+      if (event.key === "ArrowDown") nextIndex = index + 1;
+      if (event.key === "ArrowUp") nextIndex = index - 1;
+      if (event.key === "Home") nextIndex = 0;
+      if (event.key === "End") nextIndex = links.length - 1;
+      if (nextIndex === undefined || nextIndex < 0 || nextIndex >= links.length) {
+        return;
+      }
+
+      event.preventDefault();
+      links[nextIndex].focus();
+      links[nextIndex].scrollIntoView({ block: "nearest" });
+    });
+
+    dialog?.addEventListener("close", () => {
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) openButton?.focus();
+      });
+    });
+
+    const observer = new MutationObserver(() => {
+      enhanceInput();
+      ensureEmptyState();
+      syncEmptyState();
+      syncResultsAccessibility();
+    });
+    observer.observe(searchRoot, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    enhanceInput();
+    ensureEmptyState();
+    syncEmptyState();
+    syncResultsAccessibility();
+  }
+
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     ".header-nav-toggle",
   )) {

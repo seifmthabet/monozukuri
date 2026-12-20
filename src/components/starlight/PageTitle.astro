@@ -11,7 +11,7 @@ const eyebrow = getContentTypeLabel(type ?? "page", sessionNumber);
 
 <header class="page-header">
   <Breadcrumbs />
-  <p class="page-header__eyebrow">{eyebrow}</p>
+  <p class="page-header__eyebrow" data-pagefind-meta="type">{eyebrow}</p>
   <h1 id="_top" data-page-title>{title}</h1>
   {description && <p class="page-header__description">{description}</p>}
   <ContentMeta />

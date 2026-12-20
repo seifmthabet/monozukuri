@@ -71,7 +71,7 @@ Component overrides in `src/components/starlight/` restyle the shell while keepi
 
 ### 8. Search is static
 
-Pagefind is provided by Starlight and indexed at build time. No external search service is required. Production builds only contain published pages, so drafts are not indexed. Related-content cards are excluded from indexing with `data-pagefind-ignore`.
+Pagefind 1.6 is provided by Starlight and indexed at build time. No external search service is required. Production builds only contain published pages, so drafts are not indexed. Pagefind indexes the `main` content of published pages, including Knowledge Base articles, notes, sessions, learning tracks, and practical exercises. Related-content cards, category back links, breadcrumbs, and footer navigation are excluded from indexing with `data-pagefind-ignore`. The page header adds `data-pagefind-meta="type"` so search results show the content type. The Starlight search dialog stays in place and the header script adds an accessible input label and close control, helpful empty and no-results states, live result status announcements, and arrow-key navigation through result links. Result links use Pagefind output and Starlight's base-path formatting.
 
 ### 9. Public publishing is not access control
 
