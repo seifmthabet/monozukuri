@@ -98,11 +98,25 @@ Field rules:
 - **Dates:** use quoted ISO `YYYY-MM-DD`; `updatedAt` needs `publishedAt` and cannot be earlier. Invalid calendar dates fail validation.
 - **Sessions:** `sessionNumber` is required and must be a positive whole number. Do not use it on other types.
 - **Tracks:** `track` is optional for Knowledge Base, session, note, and exercise documents and must reference a published learning-track slug.
+- **Learning Track metadata:** `audience` (a short sentence about who the track is for) and `startHere` (a published docs slug) are optional and only valid on learning-track documents. The homepage uses them to explain who the track serves and where to begin.
+- **Featured content:** set `featured: true` on a small number of content documents to show them in the homepage Featured content section. The section shows up to three featured documents and hides itself when none are marked. `featured` is not valid on `page` documents.
 - **Related links:** `related` is an array of unique docs slugs without a leading slash or extension.
 - **`type: page`:** use this for site pages such as contributor docs. `author` and `publishedAt` are optional, while `sessionNumber`, `track`, and `difficulty` are not allowed.
 - **Draft:** set `draft: true` to hide an unfinished document from the production build. It still appears in local development.
 
 If a build reports a schema error, fix the named file and field. Never weaken the schema to accept a typo or a malformed date.
+
+## Homepage discovery
+
+The homepage is generated from the content collection, so there is no list of titles or URLs to maintain:
+
+- **Knowledge Base categories** come from published `knowledge-base` articles grouped by discipline folder. A category appears only when it has a published article and a discipline overview page (`knowledge-base/<discipline>/index.md`) with a title and description.
+- **Learning Tracks** come from published `learning-track` documents, using `audience`, `startHere`, and `related` frontmatter.
+- **Recently updated** comes from published content documents ordered by `updatedAt`, then `publishedAt`. Drafts are always excluded.
+- **Featured content** comes from documents with `featured: true`.
+- **Start exploring** counts come from published documents and section overview pages.
+
+Add a new discipline by creating its folder, its overview page, and at least one published article. No homepage edit is needed.
 
 ## Link related documents
 

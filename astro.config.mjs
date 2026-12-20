@@ -73,6 +73,7 @@ export default defineConfig({
       ],
       components: {
         Header: "./src/components/starlight/Header.astro",
+        Hero: "./src/components/starlight/Hero.astro",
         SiteTitle: "./src/components/starlight/SiteTitle.astro",
         PageTitle: "./src/components/starlight/PageTitle.astro",
         PageFrame: "./src/components/starlight/PageFrame.astro",
@@ -88,6 +89,7 @@ export default defineConfig({
         "./src/styles/layout.css",
         "./src/styles/components.css",
         "./src/styles/content.css",
+        "./src/styles/home.css",
       ],
       head: [
         {

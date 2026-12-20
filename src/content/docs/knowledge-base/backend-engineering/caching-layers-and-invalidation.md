@@ -6,6 +6,7 @@ author: "MONOZUKURI Engineering"
 publishedAt: "2026-12-19"
 updatedAt: "2026-12-20"
 difficulty: intermediate
+featured: true
 related:
   - knowledge-base/backend-engineering/http-request-lifecycle
   - knowledge-base/backend-engineering/idempotency-and-safe-retries

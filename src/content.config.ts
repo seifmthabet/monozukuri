@@ -61,6 +61,9 @@ const docsFrontmatterSchema = z
     difficulty: z.enum(["beginner", "intermediate", "advanced"]).optional(),
     related: relatedSchema,
     track: docSlug.optional(),
+    featured: z.boolean().optional(),
+    audience: z.string().trim().min(1, "Describe who the track is for.").optional(),
+    startHere: docSlug.optional(),
     sessionNumber: z
       .number()
       .int("Use a whole number.")
@@ -146,6 +149,30 @@ const docsFrontmatterSchema = z
         code: "custom",
         path: ["difficulty"],
         message: "`difficulty` is only valid for educational content documents.",
+      });
+    }
+
+    if (data.featured !== undefined && data.type === "page") {
+      context.addIssue({
+        code: "custom",
+        path: ["featured"],
+        message: "`featured` is only valid for content documents.",
+      });
+    }
+
+    if (data.audience !== undefined && data.type !== "learning-track") {
+      context.addIssue({
+        code: "custom",
+        path: ["audience"],
+        message: "`audience` is only valid for learning-track documents.",
+      });
+    }
+
+    if (data.startHere !== undefined && data.type !== "learning-track") {
+      context.addIssue({
+        code: "custom",
+        path: ["startHere"],
+        message: "`startHere` is only valid for learning-track documents.",
       });
     }
   });

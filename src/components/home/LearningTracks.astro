@@ -1,0 +1,75 @@
+---
+import Card from "../ui/Card.astro";
+import { getLearningTracks, getPublishedDocs } from "../../utils/discovery";
+
+const docs = await getPublishedDocs();
+const tracks = getLearningTracks(docs);
+
+function capitalize(value?: string): string | undefined {
+  return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : undefined;
+}
+---
+
+{
+  tracks.length > 0 && (
+    <section
+      class="home-section home-section--split"
+      aria-labelledby="home-learning-tracks-title"
+    >
+      <header class="home-section__header">
+        <p class="home-section__eyebrow">Study sequences</p>
+        <h2 class="home-section__title" id="home-learning-tracks-title">
+          Learning Tracks
+        </h2>
+        <p class="home-section__lead">
+          Ordered paths through existing articles, sessions, and exercises. A
+          track connects knowledge in a deliberate sequence instead of
+          duplicating it.
+        </p>
+      </header>
+
+      <div class="home-tracks">
+        {tracks.map((track) => (
+          <Card variant="card-elevated" class="home-track">
+            <p class="home-track__eyebrow">
+              Learning track{track.difficulty && ` · ${capitalize(track.difficulty)}`}
+            </p>
+            <h3 class="home-track__title">
+              <a href={track.href}>{track.title}</a>
+            </h3>
+            <p class="home-track__description">{track.description}</p>
+
+            <dl class="home-track__facts">
+              {track.audience && (
+                <div>
+                  <dt>Who it is for</dt>
+                  <dd>{track.audience}</dd>
+                </div>
+              )}
+              {track.connects.length > 0 && (
+                <div>
+                  <dt>Connects</dt>
+                  <dd>
+                    {track.connects.map((doc, index) => (
+                      <>
+                        {index > 0 && <span aria-hidden="true"> · </span>}
+                        <a href={doc.href}>{doc.title}</a>
+                      </>
+                    ))}
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            <p class="home-track__start">
+              <a href={track.start?.href ?? track.href}>
+                {track.start ? `Start with ${track.start.title}` : "Open the track"}
+                <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </Card>
+        ))}
+      </div>
+    </section>
+  )
+}

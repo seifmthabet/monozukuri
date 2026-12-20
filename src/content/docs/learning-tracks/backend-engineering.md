@@ -5,6 +5,8 @@ type: learning-track
 author: "MONOZUKURI Engineering"
 publishedAt: "2026-12-19"
 difficulty: beginner
+audience: "Learners who can write basic programs and want a reliable model of how server-side systems behave. No production operations experience is assumed."
+startHere: knowledge-base/backend-engineering/http-request-lifecycle
 related:
   - knowledge-base/backend-engineering/http-request-lifecycle
   - sessions/01-the-request-path

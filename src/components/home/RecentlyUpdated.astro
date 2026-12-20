@@ -1,0 +1,43 @@
+---
+import { getPublishedDocs, getRecentlyUpdated } from "../../utils/discovery";
+
+const docs = await getPublishedDocs();
+const items = getRecentlyUpdated(docs, 5);
+---
+
+{
+  items.length > 0 && (
+    <section
+      class="home-section home-section--split"
+      aria-labelledby="home-recently-updated-title"
+    >
+      <header class="home-section__header">
+        <p class="home-section__eyebrow">Latest changes</p>
+        <h2 class="home-section__title" id="home-recently-updated-title">
+          Recently updated
+        </h2>
+        <p class="home-section__lead">
+          The newest published articles, sessions, notes, and exercises,
+          ordered by the date they were last updated.
+        </p>
+      </header>
+
+      <ol class="home-recent">
+        {items.map((item) => (
+          <li class="home-recent__item">
+            <p class="home-recent__meta">
+              <span>{item.typeLabel}</span>
+              <span aria-hidden="true"> · </span>
+              <span>{item.dateKind}</span>{" "}
+              <time datetime={item.date}>{item.dateLabel}</time>
+            </p>
+            <h3 class="home-recent__title">
+              <a href={item.href}>{item.title}</a>
+            </h3>
+            <p class="home-recent__description">{item.description}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

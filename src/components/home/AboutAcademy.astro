@@ -1,0 +1,49 @@
+---
+const principles = [
+  {
+    title: "Understanding before memorization",
+    body: "Begin with the mental model. Facts and APIs are easier to recall when they have a structure to attach to.",
+  },
+  {
+    title: "Mechanics behind abstractions",
+    body: "Follow the request, the bytes, and the stored state before relying on framework shorthand. Abstractions are useful when they hide details you can still explain.",
+  },
+  {
+    title: "Practical implementation",
+    body: "Turn each explanation into a small working example and an observable result, so knowledge is tested against real behavior.",
+  },
+  {
+    title: "Trade-offs and engineering judgment",
+    body: "Every design choice helps in one situation and costs something in another. State both sides, then choose deliberately.",
+  },
+  {
+    title: "Continuous improvement",
+    body: "Revisit notes, correct explanations, and refine the material as understanding grows. Good documentation is maintained, not finished.",
+  },
+];
+---
+
+<section class="home-section home-section--split" aria-labelledby="home-about-title">
+  <header class="home-section__header">
+    <p class="home-section__eyebrow">About the academy</p>
+    <h2 class="home-section__title" id="home-about-title">
+      A deliberate way to learn engineering
+    </h2>
+    <p class="home-section__lead">
+      MONOZUKURI is written for engineers who want to understand how systems
+      work and why they are built that way. The academy favors careful
+      explanations and deliberate practice over quick answers.
+    </p>
+  </header>
+
+  <ol class="home-principles">
+    {
+      principles.map((principle) => (
+        <li>
+          <h3>{principle.title}</h3>
+          <p>{principle.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

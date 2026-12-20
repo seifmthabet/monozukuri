@@ -22,8 +22,7 @@
   width: 100%;
   height: var(--header-height);
   padding: var(--sl-nav-pad-y) var(--page-margin);
-  border-block-end: 1px solid var(--border);
-  background-color: var(--surface);
+  background-color: var(--background);
 }
 
 .main-frame {
@@ -339,7 +338,7 @@ site-search dialog::backdrop {
   padding: 0;
   overflow-y: auto;
   border: 0;
-  background-color: var(--surface);
+  background-color: var(--background);
   scrollbar-gutter: stable;
 }
 
@@ -582,7 +581,7 @@ site-search dialog::backdrop {
 }
 
 .page-header__description {
-  max-width: 62ch;
+  max-width: 72ch;
   margin: 0;
   color: var(--secondary-text);
   font: var(--type-body-lg);
@@ -904,7 +903,8 @@ site-search dialog::backdrop {
   margin: 0;
 }
 
-.doc-footer__meta:empty {
+.doc-footer__meta:empty,
+.pagination-links:empty {
   display: none;
 }
 

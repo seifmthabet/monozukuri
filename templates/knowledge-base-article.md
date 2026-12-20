@@ -7,6 +7,7 @@ contributors: []
 publishedAt: "YYYY-MM-DD"
 updatedAt: "YYYY-MM-DD"
 difficulty: beginner
+# featured: true # Optional. Shows the article in the homepage Featured content section.
 related: []
 ---
 

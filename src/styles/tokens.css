@@ -110,7 +110,7 @@
 
   /* 5. Layout and dimensions ----------------------------------------------- */
   --page-max: 1280px;
-  --reading-width: 68ch;
+  --reading-width: 74ch;
   --nav-width: 260px;
   --toc-width: 220px;
   --header-height: 64px;
@@ -138,7 +138,7 @@
   /* 8. Starlight theme bridge --------------------------------------------- */
   /* Colors */
   --sl-color-bg: var(--background);
-  --sl-color-bg-nav: var(--surface);
+  --sl-color-bg-nav: var(--background);
   --sl-color-bg-sidebar: var(--surface);
   --sl-color-text: var(--on-background);
   --sl-color-text-accent: var(--primary);

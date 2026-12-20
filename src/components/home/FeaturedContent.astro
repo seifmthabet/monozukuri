@@ -1,0 +1,47 @@
+---
+import Card from "../ui/Card.astro";
+import { getFeaturedDocs, getPublishedDocs } from "../../utils/discovery";
+
+const docs = await getPublishedDocs();
+const featured = getFeaturedDocs(docs, 3);
+
+function capitalize(value?: string): string | undefined {
+  return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : undefined;
+}
+---
+
+{
+  featured.length > 0 && (
+    <section
+      class="home-section home-section--split"
+      aria-labelledby="home-featured-title"
+    >
+      <header class="home-section__header">
+        <p class="home-section__eyebrow">Curated starting points</p>
+        <h2 class="home-section__title" id="home-featured-title">
+          Featured content
+        </h2>
+        <p class="home-section__lead">
+          A small set of documents chosen as good places to begin. Documents
+          are marked as featured in their frontmatter.
+        </p>
+      </header>
+
+      <div class="home-grid home-grid--cards">
+        {featured.map((item) => (
+          <Card
+            variant="card-interactive"
+            href={item.href}
+            eyebrow={[item.typeLabel, capitalize(item.difficulty)]
+              .filter(Boolean)
+              .join(" · ")}
+            title={item.title}
+            headingLevel={3}
+          >
+            <p>{item.description}</p>
+          </Card>
+        ))}
+      </div>
+    </section>
+  )
+}

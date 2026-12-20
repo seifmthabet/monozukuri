@@ -1,0 +1,81 @@
+---
+import Button from "../ui/Button.astro";
+import { siteConfig } from "../../config/site";
+import { getDiscoverySections, getPublishedDocs } from "../../utils/discovery";
+
+const docs = await getPublishedDocs();
+const sections = getDiscoverySections(docs);
+const knowledgeBase = sections.find((section) => section.key === "knowledge-base");
+const learningTracks = sections.find((section) => section.key === "learning-tracks");
+
+function countLabel(count: number, unit: string): string {
+  return `${count} ${count === 1 ? unit.replace(/s$/, "") : unit}`;
+}
+---
+
+<header class="home-hero">
+  <div class="home-hero__copy">
+    <p class="home-hero__eyebrow">
+      {siteConfig.name} · {siteConfig.descriptor}
+    </p>
+    <h1 id="_top" data-page-title>
+      <span>Understand deeply.</span>
+      <span>Build deliberately.</span>
+    </h1>
+    <p class="home-hero__lead">
+      A public engineering academy for carefully written documentation,
+      structured learning tracks, and deliberate practice. Start with the
+      mechanics behind how systems work, then build with judgment.
+    </p>
+    <div class="home-hero__actions">
+      <Button variant="button-primary" href={knowledgeBase?.href ?? "/knowledge-base/"}>
+        Explore the Knowledge Base
+      </Button>
+      {
+        learningTracks && (
+          <Button
+            variant="button-with-icon"
+            href={learningTracks.href}
+            iconPosition="end"
+          >
+            Browse Learning Tracks
+            <svg
+              slot="icon"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 10h12M11 5l5 5-5 5" />
+            </svg>
+          </Button>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    sections.length > 0 && (
+      <nav class="home-hero__index" aria-labelledby="home-hero-index-title">
+        <h2 class="home-hero__index-title" id="home-hero-index-title">
+          Start exploring
+        </h2>
+        <ul class="home-hero__index-list">
+          {sections.map((section) => (
+            <li>
+              <a href={section.href}>
+                <span class="home-hero__index-label">{section.label}</span>
+                <span class="home-hero__index-count">
+                  {countLabel(section.count, section.unit)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</header>

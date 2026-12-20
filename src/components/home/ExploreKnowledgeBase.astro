@@ -1,0 +1,49 @@
+---
+import Card from "../ui/Card.astro";
+import { getKnowledgeCategories, getPublishedDocs } from "../../utils/discovery";
+
+const docs = await getPublishedDocs();
+const categories = getKnowledgeCategories(docs);
+---
+
+{
+  categories.length > 0 && (
+    <section
+      class="home-section home-section--split"
+      aria-labelledby="home-knowledge-base-title"
+    >
+      <header class="home-section__header">
+        <p class="home-section__eyebrow">Explore</p>
+        <h2 class="home-section__title" id="home-knowledge-base-title">
+          Explore the Knowledge Base
+        </h2>
+        <p class="home-section__lead">
+          Reusable explanations organized by discipline. Each article starts
+          with a concrete problem, explains the mechanics, and ends with the
+          trade-offs that shape engineering judgment.
+        </p>
+      </header>
+
+      <div class="home-grid home-grid--cards">
+        {categories.map((category) => (
+          <Card
+            variant="card-interactive"
+            href={category.href}
+            eyebrow={`${category.count} ${category.count === 1 ? "article" : "articles"}`}
+            title={category.title}
+            headingLevel={3}
+          >
+            {category.description && <p>{category.description}</p>}
+          </Card>
+        ))}
+      </div>
+
+      <p class="home-section__more">
+        <a href="/knowledge-base/">
+          Browse the full Knowledge Base
+          <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </section>
+  )
+}
