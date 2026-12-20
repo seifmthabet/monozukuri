@@ -51,11 +51,19 @@ function formatError(error: unknown): string {
  * - Replaces ```mermaid fences with static, accessible inline SVG figures
  *   before Expressive Code can treat them as ordinary code blocks.
  * - Wraps Markdown tables in a keyboard-focusable horizontal scroll region.
+ * - Prefixes root-relative links and images with the configured base path.
  *
  * The returned factory runs once per document, so diagram ids stay unique
  * within each page.
  */
-export function createContentHastPlugin(): HastPluginEntry {
+export function createContentHastPlugin(
+  options: { base?: string } = {},
+): HastPluginEntry {
+  const normalizedBase =
+    options.base && options.base !== "/"
+      ? options.base.replace(/\/+$/, "")
+      : "";
+
   const pluginFactory = (context: { fileURL?: URL; sourceFormat?: string }) => {
     let diagramCount = 0;
     const fileLabel =
@@ -66,6 +74,33 @@ export function createContentHastPlugin(): HastPluginEntry {
     return {
       name: "monozukuri-mermaid-and-tables",
       element: [
+        {
+          // Apply the deployment base path to root-relative Markdown links
+          // and images. Relative and external URLs are left unchanged.
+          filter: ["a", "img"],
+          visit(
+            node: HastNode,
+            ctx: {
+              setProperty: (
+                node: Readonly<HastNode>,
+                key: string,
+                value: unknown,
+              ) => void;
+            },
+          ) {
+            if (!normalizedBase) return;
+            const attribute = node.tagName === "a" ? "href" : "src";
+            const value = node.properties?.[attribute];
+            if (
+              typeof value !== "string" ||
+              !value.startsWith("/") ||
+              value.startsWith("//")
+            ) {
+              return;
+            }
+            ctx.setProperty(node, attribute, `${normalizedBase}${value}`);
+          },
+        },
         {
           filter: ["pre"],
           visit(node: HastNode, ctx: { replaceNode: (node: unknown, replacement: unknown) => void }) {

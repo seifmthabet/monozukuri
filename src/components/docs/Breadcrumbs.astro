@@ -1,12 +1,13 @@
 ---
 import { getCategoryAncestors } from "../../utils/content";
+import { withBase } from "../../utils/paths";
 
 type Crumb = { label: string; href?: string };
 
 const { entry } = Astro.locals.starlightRoute;
 
 const ancestors = getCategoryAncestors(entry.id);
-const crumbs: Crumb[] = [{ label: "Home", href: "/" }];
+const crumbs: Crumb[] = [{ label: "Home", href: withBase("/") }];
 
 if (!entry.id || entry.id === "index") {
   crumbs.length = 0;

@@ -5,6 +5,7 @@ import Pagination from "virtual:starlight/components/Pagination";
 import CategoryBackLink from "../docs/CategoryBackLink.astro";
 import RelatedContent from "../docs/RelatedContent.astro";
 import { siteConfig } from "../../config/site";
+import { withBase } from "../../utils/paths";
 
 const year = new Date().getFullYear();
 ---
@@ -19,7 +20,7 @@ const year = new Date().getFullYear();
   <Pagination />
   <div class="site-footer" data-pagefind-ignore>
     <div class="site-footer__brand">
-      <a class="site-footer__identity" href="/">
+      <a class="site-footer__identity" href={withBase("/")}>
         <span class="site-footer__wordmark">{siteConfig.name}</span>
         <span class="site-footer__descriptor">{siteConfig.descriptor}</span>
       </a>
@@ -32,7 +33,7 @@ const year = new Date().getFullYear();
         {
           siteConfig.navigation.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a href={withBase(item.href)}>{item.label}</a>
             </li>
           ))
         }

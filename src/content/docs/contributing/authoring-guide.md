@@ -50,7 +50,7 @@ Start the local site:
 npm run dev
 ```
 
-Open the local URL printed by Astro (usually <http://localhost:4321>). The dev server rebuilds when you save a document. Stop it with `Ctrl+C`.
+Open the local URL printed by Astro. The site uses the `/monozukuri` base path, so the local address is usually <http://localhost:4321/monozukuri/>. The dev server rebuilds when you save a document. Stop it with `Ctrl+C`.
 
 If the port is already in use, choose another one:
 
@@ -148,7 +148,7 @@ If a build or validation run reports a schema error, fix the named file and fiel
 There are two complementary ways to link content without copying it:
 
 1. **Related cards:** list docs slugs in `related` frontmatter. The page footer renders a Related content section with the title, type, and description of each target. Missing, self-referencing, or draft targets in a published document fail validation and the production build.
-2. **Inline links:** write ordinary Markdown links to absolute site paths, such as `[The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/)`. Use inline links when the reader needs the reference at a specific point in the explanation.
+2. **Inline links:** write ordinary Markdown links to absolute site paths, such as `[The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/)`. Do not add the `/monozukuri` deployment base path; the build adds it automatically. Use inline links when the reader needs the reference at a specific point in the explanation.
 
 Use `track` when an article, note, session, or exercise should show its Learning Track relationship in the page metadata. A Learning Track should link to reusable articles in its sequence. A session or exercise should link back to the article it applies.
 
@@ -276,11 +276,11 @@ In the pull request description, explain what the document teaches and which pag
 2. `npm run validate`
 3. `npm run build`
 
-Fix any failure before requesting review. A reviewer checks accuracy, structure, links, and tone. After approval, merge the pull request and delete the branch. Do not use an in-app editor or backend service; all collaboration happens in Git and pull requests.
+After merge to `main`, the Deploy to GitHub Pages workflow repeats these checks and publishes `dist/`. Fix any failure before requesting review. A reviewer checks accuracy, structure, links, and tone. After approval, merge the pull request and delete the branch. Do not use an in-app editor or backend service; all collaboration happens in Git and pull requests.
 
 ## 14. Understand the publishing process
 
-When a change is merged into the public branch, the site is built as static output and published. Every published document becomes HTML, appears in its sidebar group and navigation, and is indexed by Pagefind search. Its text, metadata, and links are public.
+When a change is merged into the `main` branch, the **Deploy to GitHub Pages** workflow runs. It installs locked dependencies, runs `npm run validate` and `npm run build`, uploads `dist/`, and deploys the static site to GitHub Pages at <https://seifmthabet.github.io/monozukuri/>. Every published document becomes HTML, appears in its sidebar group and navigation, and is indexed by Pagefind search. Its text, metadata, and links are public.
 
 ### Draft handling
 

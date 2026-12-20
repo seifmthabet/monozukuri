@@ -1,3 +1,5 @@
+import { withBase } from "./paths";
+
 export const CONTENT_TYPES = [
   "knowledge-base",
   "learning-track",
@@ -30,7 +32,7 @@ export function getContentTypeLabel(
 }
 
 export function contentEntryHref(id: string): string {
-  return id === "" ? "/" : `/${id}/`;
+  return id === "" ? withBase("/") : withBase(`/${id}/`);
 }
 
 export interface CategoryOverview {
@@ -89,7 +91,7 @@ export function getCategoryAncestors(entryId: string): CategoryOverview[] {
   for (let index = 1; index < segments.length; index += 1) {
     const prefix = segments.slice(0, index).join("/");
     const category = CATEGORY_OVERVIEWS[prefix];
-    if (category) ancestors.push(category);
+    if (category) ancestors.push({ ...category, href: withBase(category.href) });
   }
 
   return ancestors;

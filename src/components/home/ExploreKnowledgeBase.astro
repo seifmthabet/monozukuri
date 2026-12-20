@@ -1,6 +1,7 @@
 ---
 import Card from "../ui/Card.astro";
 import { getKnowledgeCategories, getPublishedDocs } from "../../utils/discovery";
+import { withBase } from "../../utils/paths";
 
 const docs = await getPublishedDocs();
 const categories = getKnowledgeCategories(docs);
@@ -39,7 +40,7 @@ const categories = getKnowledgeCategories(docs);
       </div>
 
       <p class="home-section__more">
-        <a href="/knowledge-base/">
+        <a href={withBase("/knowledge-base/")}>
           Browse the full Knowledge Base
           <span aria-hidden="true">→</span>
         </a>

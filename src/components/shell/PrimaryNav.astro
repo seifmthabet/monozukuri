@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from "../../config/site";
+import { withBase } from "../../utils/paths";
 
 interface Props {
   label?: string;
@@ -29,7 +30,7 @@ function isActive(section: string): boolean {
         <li class="primary-nav__item">
           <a
             class="primary-nav__link"
-            href={item.href}
+            href={withBase(item.href)}
             aria-current={isActive(item.section) ? "page" : undefined}
           >
             {item.label}

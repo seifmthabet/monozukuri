@@ -6,6 +6,10 @@
  */
 export const siteConfig = {
   name: "MONOZUKURI",
+  /** Public production origin and subpath for GitHub Pages. */
+  siteUrl: "https://seifmthabet.github.io",
+  basePath: "/monozukuri",
+  /** Root-relative navigation paths before the base path is applied. */
   descriptor: "Engineering & Technology Academy",
   tagline: "Understand deeply. Build deliberately.",
   description:

@@ -6,10 +6,12 @@ import { siteConfig } from "./src/config/site.ts";
 import { createContentHastPlugin } from "./src/utils/markdown-hast-plugins.ts";
 
 export default defineConfig({
+  site: siteConfig.siteUrl,
+  base: siteConfig.basePath,
   markdown: {
     processor: satteri({
       features: { definitionList: true },
-      hastPlugins: [createContentHastPlugin()],
+      hastPlugins: [createContentHastPlugin({ base: siteConfig.basePath })],
     }),
   },
   integrations: [
@@ -61,14 +63,6 @@ export default defineConfig({
         {
           label: "Contributing",
           items: [{ autogenerate: { directory: "contributing" } }],
-        },
-        {
-          label: "Starter Examples",
-          collapsed: true,
-          items: [
-            { label: "Example Guide", slug: "guides/example" },
-            { label: "Example Reference", slug: "reference/example" },
-          ],
         },
       ],
       components: {

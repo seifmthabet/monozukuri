@@ -2,6 +2,7 @@
 import Button from "../ui/Button.astro";
 import { siteConfig } from "../../config/site";
 import { getDiscoverySections, getPublishedDocs } from "../../utils/discovery";
+import { withBase } from "../../utils/paths";
 
 const docs = await getPublishedDocs();
 const sections = getDiscoverySections(docs);
@@ -28,7 +29,10 @@ function countLabel(count: number, unit: string): string {
       mechanics behind how systems work, then build with judgment.
     </p>
     <div class="home-hero__actions">
-      <Button variant="button-primary" href={knowledgeBase?.href ?? "/knowledge-base/"}>
+      <Button
+        variant="button-primary"
+        href={knowledgeBase?.href ?? withBase("/knowledge-base/")}
+      >
         Explore the Knowledge Base
       </Button>
       {

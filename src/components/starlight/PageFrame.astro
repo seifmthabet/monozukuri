@@ -28,20 +28,80 @@ const { hasSidebar } = Astro.locals.starlightRoute;
 						resetPopoverAttribute();
 						desktopMediaQuery.addEventListener('change', () => resetPopoverAttribute());
 
-						this.addEventListener('toggle', ({ newState }) =>
-							this.trapFocus(newState === 'open'),
-						);
+						this.addEventListener('toggle', (event) => {
+							this.handleToggle((event as ToggleEvent).newState === 'open');
+						});
 					}
 
-					trapFocus(shouldTrap: boolean) {
+					getToggleButton() {
+						return document.querySelector<HTMLButtonElement>('.sl-menu-button');
+					}
+
+					getFocusableElements() {
+						const toggle = this.getToggleButton();
+						return [
+							...(toggle ? [toggle] : []),
+							...Array.from(
+								this.querySelectorAll<HTMLElement>(
+									'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+								),
+							),
+						].filter((element) => element.getClientRects().length > 0);
+					}
+
+					focusTrapHandler = (event: KeyboardEvent) => {
+						if (event.key !== 'Tab') return;
+						const focusables = this.getFocusableElements();
+						if (focusables.length === 0) return;
+						const first = focusables[0];
+						const last = focusables[focusables.length - 1];
+						const active = document.activeElement as HTMLElement | null;
+						if (event.shiftKey) {
+							if (active === first || !active || !focusables.includes(active)) {
+								event.preventDefault();
+								last.focus();
+							}
+						} else if (active === last || !active || !focusables.includes(active)) {
+							event.preventDefault();
+							first.focus();
+						}
+					};
+
+					handleToggle(open: boolean) {
 						document
 							.querySelectorAll<HTMLElement>('.main-frame, .sl-skip-link')
 							.forEach((el) => {
-								el.toggleAttribute('inert', shouldTrap);
+								el.toggleAttribute('inert', open);
 							});
+
+						const toggle = this.getToggleButton();
+						toggle?.setAttribute('aria-expanded', String(open));
+
+						if (open) {
+							document.addEventListener('keydown', this.focusTrapHandler);
+							requestAnimationFrame(() => {
+								const firstItem = this.querySelector<HTMLElement>(
+									'a[href], button:not([disabled]), summary',
+								);
+								firstItem?.focus();
+							});
+						} else {
+							document.removeEventListener('keydown', this.focusTrapHandler);
+							if (
+								this.contains(document.activeElement) ||
+								document.activeElement === document.body
+							) {
+								toggle?.focus();
+							}
+						}
 					}
 				}
-				customElements.define('sl-sidebar-pane', MonozukuriSidebarPane);
+				if (!customElements.get('sl-sidebar-pane')) {
+					customElements.define('sl-sidebar-pane', MonozukuriSidebarPane);
+				}
+				const menuToggle = document.querySelector<HTMLButtonElement>('.sl-menu-button');
+				menuToggle?.setAttribute('aria-expanded', 'false');
+				menuToggle?.setAttribute('aria-controls', 'starlight__sidebar');
 			</script>
 			<sl-sidebar-pane popover="" id="starlight__sidebar" class="sidebar-pane">
 				<div class="sidebar-content sl-flex">

@@ -34,7 +34,7 @@ const titleText =
 const roleAttr = role ?? (normalizedVariant === 'danger' ? 'alert' : 'note');
 ---
 
-<aside
+<div
   class:list={['alert', `alert-${normalizedVariant}`, className]}
   data-variant={normalizedVariant}
   role={roleAttr}
@@ -46,4 +46,4 @@ const roleAttr = role ?? (normalizedVariant === 'danger' ? 'alert' : 'note');
     {titleText && <strong class="alert__title">{titleText}</strong>}
     <div><slot /></div>
   </div>
-</aside>
+</div>

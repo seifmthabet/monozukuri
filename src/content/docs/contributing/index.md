@@ -86,6 +86,8 @@ Use ordinary Markdown links for explanations and sequences:
 Read [The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/).
 ```
 
+Write root-relative links without the deployment base path. The build adds the configured base path, such as `/monozukuri`, to links and images automatically.
+
 Use `related` for reusable related-content cards:
 
 ```yaml

@@ -227,4 +227,44 @@ const { hasSidebar } = Astro.locals.starlightRoute;
       );
     });
   }
+
+  // Expressive Code adds role="region" to code blocks that scroll horizontally.
+  // Give each region a unique accessible name while it has that role.
+  const labelCodeRegions = () => {
+    const blocks = Array.from(
+      document.querySelectorAll<HTMLElement>(".expressive-code pre"),
+    );
+    blocks.forEach((pre, index) => {
+      if (pre.getAttribute("role") !== "region") {
+        if (pre.dataset.regionLabel === "true") {
+          pre.removeAttribute("aria-label");
+          delete pre.dataset.regionLabel;
+        }
+        return;
+      }
+      if (pre.dataset.regionLabel === "true") return;
+
+      const frame = pre.closest<HTMLElement>(".expressive-code");
+      const title = frame
+        ?.querySelector<HTMLElement>(".title")
+        ?.textContent?.trim();
+      const language = pre
+        .querySelector<HTMLElement>("code")
+        ?.getAttribute("data-language");
+      const detail = [language, title].filter(Boolean).join(", ");
+      pre.setAttribute(
+        "aria-label",
+        detail ? `Code block ${index + 1}: ${detail}` : `Code block ${index + 1}`,
+      );
+      pre.dataset.regionLabel = "true";
+    });
+  };
+
+  const regionObserver = new MutationObserver(labelCodeRegions);
+  regionObserver.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["role"],
+  });
+  labelCodeRegions();
 </script>

@@ -7,8 +7,9 @@ MONOZUKURI is an Engineering & Technology Academy: a public knowledge environmen
 ## v1.0 scope
 
 - Public Markdown/MDX documentation built with Astro + Starlight.
-- Static generation with Pagefind search, sidebar navigation, table of contents, and responsive layouts.
-- Owner and contributors author documents in the repository and publish through a static build.
+- Static generation with Pagefind search, responsive navigation, table of contents, static Mermaid diagrams, and light and dark themes.
+- A content-driven homepage, five educational content types, templates, and a contributor validation workflow.
+- Static GitHub Pages deployment at <https://seifmthabet.github.io/monozukuri/>.
 
 Out of scope for v1.0: authentication, databases, backend APIs, online editing, collaboration, comments, payments, progress tracking, certificates, quizzes, admin dashboards.
 
@@ -32,7 +33,18 @@ Node.js `>=22.23.4` is required by the installed Astro version.
 | `npm run validate` | Run type checks and content validation (frontmatter basics, internal links, images, imports, drafts) |
 | `npm run validate:content` | Run only the content validation script |
 | `npm run build` | Build the static site into `dist/` (full schema and rendering validation; excludes drafts) |
-| `npm run preview` | Preview the production build locally |
+| `npm run preview` | Preview the production build locally at `/monozukuri/` |
+
+## Deployment
+
+The production site is a static GitHub Pages project site:
+
+- **URL:** <https://seifmthabet.github.io/monozukuri/>
+- **Site origin and base path:** `siteUrl` and `basePath` in `src/config/site.ts` (`https://seifmthabet.github.io` and `/monozukuri`).
+- **Deploy workflow:** `.github/workflows/deploy.yml` runs on pushes to `main` and on manual dispatch. It runs `npm ci`, `npm run validate`, `npm run build`, then uploads and deploys `dist/` with GitHub Pages actions.
+- **One-time repository setting:** In GitHub, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The workflow needs `pages: write` and `id-token: write`, which are declared in the workflow file.
+
+Detailed setup, verification, limitations, and release notes are in [`RELEASE.md`](RELEASE.md).
 
 ## Project structure
 
@@ -42,6 +54,7 @@ Node.js `>=22.23.4` is required by the installed Astro version.
 ├── ec.config.mjs           # Expressive Code charcoal theme configuration
 ├── DESIGN.md               # MONOZUKURI design system and tokens
 ├── ARCHITECTURE.md         # v1.0 architecture, content model, and extension points
+├── RELEASE.md              # v1.0 release notes, setup, deployment, and limitations
 ├── public/                 # Static assets (currently the placeholder favicon)
 ├── scripts/                # Content validation script used by `npm run validate`
 ├── templates/              # Copyable Markdown/MDX templates for each content type
@@ -77,4 +90,4 @@ Node.js `>=22.23.4` is required by the installed Astro version.
 
 ## Status
 
-This repository is at the product-foundation stage with the v1.0 content architecture, frontmatter validation, contributor workflow, templates, and representative samples in place. See `ARCHITECTURE.md` for decisions, verification, and remaining release work.
+MONOZUKURI v1.0 is ready for static deployment. It includes the public homepage, five educational content types, reusable reading components, static search, the contributor workflow, and GitHub Pages deployment configuration. See [`RELEASE.md`](RELEASE.md) for release notes and known limitations, and `ARCHITECTURE.md` for architecture decisions.
