@@ -1,0 +1,41 @@
+---
+import { siteConfig } from "../../config/site";
+
+interface Props {
+  label?: string;
+  variant?: "header" | "sidebar" | "panel";
+}
+
+const { label = "Primary", variant = "header" } = Astro.props;
+const { entry } = Astro.locals.starlightRoute;
+const pathname = Astro.url.pathname;
+
+function isActive(section: string): boolean {
+  if (section === "") {
+    return entry.id === "" || pathname === "/";
+  }
+
+  return entry.id === section || entry.id.startsWith(`${section}/`);
+}
+---
+
+<nav
+  class:list={["primary-nav", `primary-nav--${variant}`]}
+  aria-label={label}
+>
+  <ul class="primary-nav__list">
+    {
+      siteConfig.navigation.map((item) => (
+        <li class="primary-nav__item">
+          <a
+            class="primary-nav__link"
+            href={item.href}
+            aria-current={isActive(item.section) ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

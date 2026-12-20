@@ -1,0 +1,64 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+import LanguageSelect from "virtual:starlight/components/LanguageSelect";
+import Search from "virtual:starlight/components/Search";
+import SiteTitle from "virtual:starlight/components/SiteTitle";
+import ThemeSelect from "virtual:starlight/components/ThemeSelect";
+import PrimaryNav from "../shell/PrimaryNav.astro";
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+<div class="header">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <div class="header-nav"><PrimaryNav label="Primary" /></div>
+  <div class="header-search sl-flex print:hidden"><Search /></div>
+  <div class="right-group sl-flex print:hidden">
+    <ThemeSelect />
+    <LanguageSelect />
+    {
+      !hasSidebar && (
+        <>
+          <button
+            type="button"
+            class="header-nav-toggle"
+            popovertarget="header-primary-nav"
+            aria-controls="header-primary-nav"
+            aria-expanded="false"
+            aria-label="Open navigation"
+          >
+            <Icon name="bars" class="header-nav-toggle__open" />
+            <Icon name="close" class="header-nav-toggle__close" />
+          </button>
+          <div
+            id="header-primary-nav"
+            class="header-nav-panel"
+            popover=""
+          >
+            <p class="header-nav-panel__title">Site navigation</p>
+            <PrimaryNav label="Primary" variant="panel" />
+          </div>
+        </>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    ".header-nav-toggle",
+  )) {
+    const targetId = button.getAttribute("popovertarget");
+    const panel = targetId ? document.getElementById(targetId) : null;
+    if (!panel) continue;
+
+    panel.addEventListener("toggle", (event) => {
+      const open = (event as Event & { newState?: string }).newState === "open";
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute(
+        "aria-label",
+        open ? "Close navigation" : "Open navigation",
+      );
+    });
+  }
+</script>

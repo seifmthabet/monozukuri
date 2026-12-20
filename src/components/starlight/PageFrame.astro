@@ -1,5 +1,6 @@
 ---
 import MobileMenuToggle from 'virtual:starlight/components/MobileMenuToggle';
+import PrimaryNav from '../shell/PrimaryNav.astro';
 
 const { hasSidebar } = Astro.locals.starlightRoute;
 ---
@@ -19,7 +20,7 @@ const { hasSidebar } = Astro.locals.starlightRoute;
 					constructor() {
 						super();
 
-						const desktopMediaQuery = matchMedia('(min-width: 48em)');
+						const desktopMediaQuery = matchMedia('(min-width: 48rem)');
 
 						const resetPopoverAttribute = () => {
 							this.popover = desktopMediaQuery.matches ? null : 'auto';
@@ -43,7 +44,12 @@ const { hasSidebar } = Astro.locals.starlightRoute;
 				customElements.define('sl-sidebar-pane', MonozukuriSidebarPane);
 			</script>
 			<sl-sidebar-pane popover="" id="starlight__sidebar" class="sidebar-pane">
-				<div class="sidebar-content sl-flex"><slot name="sidebar" /></div>
+				<div class="sidebar-content sl-flex">
+					<div class="sidebar-mobile-primary">
+						<PrimaryNav label="Primary" variant="sidebar" />
+					</div>
+					<slot name="sidebar" />
+				</div>
 			</sl-sidebar-pane>
 		</nav>
 	)}

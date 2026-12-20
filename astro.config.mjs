@@ -1,21 +1,23 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { siteConfig } from "./src/config/site.ts";
 
 export default defineConfig({
   integrations: [
     starlight({
-      title: "MONOZUKURI",
-      description:
-        "An Engineering & Technology Academy for learning engineering through understanding and deliberate practice.",
+      title: siteConfig.name,
+      description: siteConfig.description,
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
-      social: [
-        {
-          icon: "github",
-          label: "GitHub",
-          href: "https://github.com/seifmthabet/monozukuri",
-        },
-      ],
+      social: siteConfig.sourceUrl
+        ? [
+            {
+              icon: "github",
+              label: "Source repository",
+              href: siteConfig.sourceUrl,
+            },
+          ]
+        : [],
       sidebar: [
         {
           label: "Knowledge Base",
@@ -62,6 +64,7 @@ export default defineConfig({
         },
       ],
       components: {
+        Header: "./src/components/starlight/Header.astro",
         SiteTitle: "./src/components/starlight/SiteTitle.astro",
         PageTitle: "./src/components/starlight/PageTitle.astro",
         PageFrame: "./src/components/starlight/PageFrame.astro",

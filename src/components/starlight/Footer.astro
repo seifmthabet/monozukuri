@@ -1,16 +1,54 @@
 ---
-import EditLink from 'virtual:starlight/components/EditLink';
-import LastUpdated from 'virtual:starlight/components/LastUpdated';
-import Pagination from 'virtual:starlight/components/Pagination';
-import RelatedContent from '../docs/RelatedContent.astro';
+import EditLink from "virtual:starlight/components/EditLink";
+import LastUpdated from "virtual:starlight/components/LastUpdated";
+import Pagination from "virtual:starlight/components/Pagination";
+import RelatedContent from "../docs/RelatedContent.astro";
+import { siteConfig } from "../../config/site";
+
+const year = new Date().getFullYear();
 ---
 
 <footer class="doc-footer">
-	<div class="doc-footer__meta">
-		<EditLink />
-		<LastUpdated />
-	</div>
-	<RelatedContent />
-	<Pagination />
-	<p class="doc-footer__note">MONOZUKURI — Engineering &amp; Technology Academy</p>
+  <div class="doc-footer__meta">
+    <EditLink />
+    <LastUpdated />
+  </div>
+  <RelatedContent />
+  <Pagination />
+  <div class="site-footer" data-pagefind-ignore>
+    <div class="site-footer__brand">
+      <a class="site-footer__identity" href="/">
+        <span class="site-footer__wordmark">{siteConfig.name}</span>
+        <span class="site-footer__descriptor">{siteConfig.descriptor}</span>
+      </a>
+      <p class="site-footer__statement">
+        <strong>{siteConfig.tagline}</strong> {siteConfig.statement}
+      </p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Footer">
+      <ul class="site-footer__links">
+        {
+          siteConfig.navigation.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        siteConfig.sourceUrl && (
+          <a
+            class="site-footer__source"
+            href={siteConfig.sourceUrl}
+            rel="noopener noreferrer"
+          >
+            Source repository
+          </a>
+        )
+      }
+    </nav>
+    <p class="site-footer__legal">
+      © {year} {siteConfig.name}. {siteConfig.descriptor}.
+    </p>
+  </div>
 </footer>

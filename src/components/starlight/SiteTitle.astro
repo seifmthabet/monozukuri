@@ -1,8 +1,10 @@
 ---
+import { siteConfig } from "../../config/site";
+
 const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
 <a href={siteTitleHref} class="site-title" translate="no">
-	<span class="site-title__wordmark">{siteTitle}</span>
-	<span class="site-title__tagline">Engineering Academy</span>
+  <span class="site-title__wordmark">{siteTitle || siteConfig.name}</span>
+  <span class="site-title__tagline">{siteConfig.descriptor}</span>
 </a>
