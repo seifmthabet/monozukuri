@@ -29,7 +29,9 @@ Node.js `>=22.23.4` is required by the installed Astro version.
 | `npm install` | Install dependencies |
 | `npm run dev` | Start local docs development server |
 | `npm run check` | Run Astro/TypeScript checks |
-| `npm run build` | Build the static site into `dist/` |
+| `npm run validate` | Run type checks and content validation (frontmatter basics, internal links, images, imports, drafts) |
+| `npm run validate:content` | Run only the content validation script |
+| `npm run build` | Build the static site into `dist/` (full schema and rendering validation; excludes drafts) |
 | `npm run preview` | Preview the production build locally |
 
 ## Project structure
@@ -41,6 +43,7 @@ Node.js `>=22.23.4` is required by the installed Astro version.
 ├── DESIGN.md               # MONOZUKURI design system and tokens
 ├── ARCHITECTURE.md         # v1.0 architecture, content model, and extension points
 ├── public/                 # Static assets (currently the placeholder favicon)
+├── scripts/                # Content validation script used by `npm run validate`
 ├── templates/              # Copyable Markdown/MDX templates for each content type
 ├── src/
 │   ├── assets/             # Source images optimized by Astro
@@ -66,12 +69,12 @@ Node.js `>=22.23.4` is required by the installed Astro version.
 ## Authoring docs
 
 - Read the contributor overview at [`src/content/docs/contributing/index.md`](src/content/docs/contributing/index.md) for the content model, frontmatter rules, related links, and public publishing rules.
-- Follow the step-by-step recipes in [`src/content/docs/contributing/authoring-guide.md`](src/content/docs/contributing/authoring-guide.md) to create an article, track, session, note, or exercise.
+- Follow the [Contributor guide](src/content/docs/contributing/authoring-guide.md) (`/contributing/authoring-guide/`) for the step-by-step workflow: prerequisites, local preview, templates, valid frontmatter, links, code, diagrams, images, validation, drafts, Git commits, pull requests, and publishing.
 - Copy the matching starting file from [`templates/`](templates/) into `src/content/docs/` and replace the placeholders.
+- Run `npm run validate` before committing, and `npm run build` before opening a pull request. Drafts preview locally and are excluded from production builds and search.
 - Use `src/assets/` for content images optimized by Astro, and `public/` for shared static assets such as favicons.
 - Use `DESIGN.md` and the existing components in `src/components/` rather than introducing parallel styles or UI libraries.
-- Current pages under `src/content/docs/` are starter placeholders from the initial scaffold and should be replaced as the v1.0 information architecture is implemented.
 
 ## Status
 
-This repository is at the product-foundation stage with the v1.0 content architecture, frontmatter validation, authoring docs, templates, and representative samples in place. See `ARCHITECTURE.md` for decisions, verification, and remaining release work.
+This repository is at the product-foundation stage with the v1.0 content architecture, frontmatter validation, contributor workflow, templates, and representative samples in place. See `ARCHITECTURE.md` for decisions, verification, and remaining release work.

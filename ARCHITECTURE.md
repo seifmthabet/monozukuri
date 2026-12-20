@@ -49,7 +49,7 @@ Knowledge Base discipline folders become nested sidebar groups via Starlight's a
 
 Derived data is not authored: reading time is estimated from the document body, and breadcrumbs are derived from the sidebar hierarchy. `category`, `topic`, `tags`, and `estimatedReadingTime` are intentionally absent from frontmatter. Structured content uses custom `publishedAt`/`updatedAt` date fields rather than Starlight's `lastUpdated` option.
 
-Related-content and track references are resolved during rendering; missing targets, self-references, wrong target types, and published documents that reference drafts fail the production build.
+Related-content and track references are resolved during rendering; missing targets, self-references, wrong target types, and published documents that reference drafts fail the production build. The lightweight content validator in `scripts/validate-content.mjs` additionally checks required frontmatter basics, broken internal and relative links, missing local images, inline image alt text, missing local MDX imports, links from published documents to drafts, and basic formatting consistency.
 
 ### 5. Native Astro components only
 
@@ -75,7 +75,7 @@ Pagefind is provided by Starlight and indexed at build time. No external search 
 
 ### 9. Public publishing is not access control
 
-`draft: true` hides unfinished documents from production routes, navigation, sitemap, and Pagefind while leaving them visible in local development. It is a publishing control, not authentication. Hidden navigation and unlisted URLs are likewise not access control. The contributor guide explains that Git history and repository access are separate from website visibility and that secrets or private member information must never be committed to content files.
+`draft: true` hides unfinished documents from production routes, navigation, and Pagefind while leaving them visible in local development with a draft notice. It is a publishing control, not authentication. Hidden navigation and unlisted URLs are likewise not access control. The contributor guide explains that Git history and repository access are separate from website visibility and that secrets or private member information must never be committed to content files.
 
 ## Current content and configuration
 
@@ -104,6 +104,7 @@ Pagefind is provided by Starlight and indexed at build time. No external search 
 ## Verification
 
 - `npm run check` runs `astro check` against the project.
-- `npm run build` validates frontmatter and cross-references, excludes drafts, generates the static site, and builds the Pagefind index.
-- CI workflow runs both checks on pushes and pull requests.
-- Contributor documentation: `src/content/docs/contributing/index.md` and `src/content/docs/contributing/authoring-guide.md`.
+- `npm run validate` runs `astro check` and the content validator in `scripts/validate-content.mjs`.
+- `npm run build` validates the full frontmatter schema and cross-references, excludes drafts, generates the static site, and builds the Pagefind index.
+- CI workflow runs `npm ci`, `npm run validate`, and `npm run build` on pushes and pull requests.
+- Contributor documentation: `src/content/docs/contributing/index.md` (overview) and `src/content/docs/contributing/authoring-guide.md` (contributor guide at `/contributing/authoring-guide/`).

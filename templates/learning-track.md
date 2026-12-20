@@ -12,21 +12,18 @@ startHere: knowledge-base/<discipline>/<first-article-slug>
 related: []
 ---
 
-## Track purpose
+## Description
 
 Explain the goal of this sequence and the engineering habit or understanding it develops. A track organizes existing knowledge; it does not duplicate full articles.
 
-## Who this track is for
+## Intended audience
 
 Describe the intended starting point and any assumptions about prior knowledge.
 
-## Outcomes
+## Prerequisites
 
-By the end of this track, a learner should be able to:
-
-- State the first observable capability.
-- State the second observable capability.
-- State the third observable capability.
+- State the knowledge or skills a learner needs before starting.
+- Link to any prerequisite article or session.
 
 ## Learning sequence
 
@@ -34,7 +31,12 @@ By the end of this track, a learner should be able to:
 2. **Step two.** Work through [Session title](/sessions/<nn>-<session-slug>/) or a relevant section of the track to connect the article to a concrete problem.
 3. **Step three.** Complete [Exercise title](/exercises/<exercise-slug>/) and record the evidence you observed.
 
-Use the actual published slugs in the links. Do not paste the linked explanations here.
+Use the actual published slugs in the links. Each step should link to reusable articles, sessions, or exercises rather than pasting their explanations here.
+
+## Suggested practical work
+
+- State the exercise or small project that turns the sequence into practice.
+- State what evidence the learner should record and which article it extends.
 
 ## How to use this track
 

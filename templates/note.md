@@ -6,24 +6,26 @@ author: "Your Name"
 contributors: []
 publishedAt: "YYYY-MM-DD"
 updatedAt: "YYYY-MM-DD"
+# draft: true # Optional. Shows the note locally but excludes it from production builds.
 related:
   - knowledge-base/<discipline>/<article-slug>
 ---
 
-## The short version
+## Context
+
+Explain the situation that prompted the note and why the observation matters.
+
+## Core observation
 
 Give the reader the point immediately in one compact paragraph. A note should be useful on its own without pretending to be a full article.
 
-## Context
+## Example
 
-Explain what prompted the note or the situation in which the observation matters.
+Add only the example, command, or comparison that helps the reader use the observation. Link to a reusable Knowledge Base article when the full explanation already exists.
 
-## Details
+## Related references
 
-Add only the explanation, example, or reference that helps the reader use the note. Link to a reusable Knowledge Base article when the full explanation already exists.
+- [Article title](/knowledge-base/<discipline>/<article-slug>/) explains the full mechanism.
+- Add a public reference with a short note about why it helps.
 
-## Keep in mind
-
-List the practical implication, limit, or question to carry forward. Use `related` frontmatter for automatic related-content cards; do not copy another document's explanation.
-
-<!-- Code blocks, tables, Mermaid diagrams, definition lists, and callouts are supported in notes. See /contributing/authoring-guide/. -->
+<!-- Keep notes concise. Use `related` frontmatter for automatic related-content cards; do not copy another document's explanation. -->

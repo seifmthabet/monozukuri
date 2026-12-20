@@ -1,77 +1,114 @@
 ---
-title: Authoring guide
-description: Practical steps for creating articles, notes, sessions, tracks, and exercises, writing validated frontmatter, linking content, previewing, and submitting changes.
+title: Contributor guide
+description: Create, edit, preview, validate, and publish MONOZUKURI documents from a local checkout, including templates, frontmatter, links, images, code blocks, diagrams, drafts, and Git collaboration.
 type: page
 sidebar:
-  label: Authoring guide
+  label: Contributor guide
   order: 2
 ---
 
-This guide walks through the authoring workflow from a blank file to a submitted change. Read the [Contributing overview](/contributing/) for the content model and publication rules first.
+This guide walks through the full authoring workflow: from a local checkout to a merged pull request. Read the [Contributing overview](/contributing/) for the content model and frontmatter reference first.
 
-## Quick workflow
+MONOZUKURI has no online editor, database, or CMS. Markdown and MDX files in this repository are the source of truth. Contributors write documents locally, preview them, validate them, and submit changes through Git.
 
-1. Choose the content type from the table below.
-2. Copy its template from `templates/` into `src/content/docs/` at the destination path and rename it with a lowercase kebab-case slug.
-3. Replace the frontmatter placeholders and write the document in the MONOZUKURI voice.
-4. Run `npm run check`, then preview with `npm run dev`.
-5. Run `npm run build` before submitting to validate the full production output.
-6. Commit the change on a branch and open a pull request.
+## 1. Repository prerequisites
 
-| To create | Copy this template | To this destination |
-| --- | --- | --- |
-| Knowledge Base article | `templates/knowledge-base-article.md` | `src/content/docs/knowledge-base/<discipline>/<slug>.md` |
-| Learning Track | `templates/learning-track.md` | `src/content/docs/learning-tracks/<slug>.md` |
-| Session | `templates/session.mdx` | `src/content/docs/sessions/<nn>-<slug>.mdx` |
-| Note | `templates/note.md` | `src/content/docs/notes/<slug>.md` |
-| Practical Exercise | `templates/practical-exercise.mdx` | `src/content/docs/exercises/<slug>.mdx` |
+Install these tools before you start:
 
-The destination path becomes the public URL: drop the `src/content/docs/` prefix, drop the file extension, and add a trailing slash. For example, `src/content/docs/notes/why-http-is-stateless.md` is published at `/notes/why-http-is-stateless/`.
+- **Node.js 22.23.4 or newer** — declared in the `engines` field of `package.json`.
+- **npm** — the package manager used by the repository and its lock file.
+- **Git** — for branches, commits, and pull requests.
+- A text editor that can edit Markdown and YAML.
 
-Use `.mdx` when you need Astro components in the body; `.md` is sufficient for ordinary Markdown.
+Check your versions:
 
-## 1. Create a Knowledge Base article
+```bash
+node --version
+npm --version
+git --version
+```
 
-1. Choose a stable discipline folder such as `knowledge-base/programming-fundamentals/`, `knowledge-base/databases/`, or `knowledge-base/backend-engineering/`. Create it if needed. For a new discipline, add a labeled group to `astro.config.mjs` under **Knowledge Base** that autogenerates from that directory, for example label `Backend Engineering` with `autogenerate: { directory: "knowledge-base/backend-engineering" }`. If the discipline has a public overview page, add its route and label to `CATEGORY_OVERVIEWS` in `src/utils/content.ts` so breadcrumbs and article back-links resolve to it.
-2. Copy `templates/knowledge-base-article.md` to `src/content/docs/knowledge-base/<discipline>/<topic-slug>.md` and use `type: knowledge-base`.
-3. Follow the six MONOZUKURI lenses in the template: **Problem**, **Motivation**, **Theory**, **Mechanics**, **Implementation**, and **Engineering judgment**. Every lens does not need equal length, but the article should explain why the idea exists, how it works, how to apply it, and what it costs.
-4. Keep the article reusable outside any training season or session. Link to a session or exercise if relevant, but do not make the explanation depend on them.
-5. Link related notes, exercises, or sessions in `related` rather than copying their material.
+If you do not have write access to the repository, fork it on GitHub and work from your fork.
 
-## 2. Create a Note
+## 2. Install dependencies
 
-1. Copy `templates/note.md` to `src/content/docs/notes/<slug>.md` and use `type: note`.
-2. Keep it short and focused: an observation, a useful explanation, or a reference with enough context to be useful later.
-3. Notes do not need the full six-lens structure. Use the sections that help the reader, and link to a reusable article when the full explanation already exists.
-4. Add `related` links so readers can move between the note and the longer material.
+Clone the repository and install the locked dependencies once:
 
-## 3. Create a Learning Track
+```bash
+git clone https://github.com/seifmthabet/monozukuri.git
+cd monozukuri
+npm install
+```
 
-1. Copy `templates/learning-track.md` to `src/content/docs/learning-tracks/<slug>.md` and use `type: learning-track`.
-2. Describe the audience, outcomes, and the deliberate order of study.
-3. Link to existing Knowledge Base articles, sessions, and exercises instead of duplicating their contents. If a needed article does not exist yet, write that article first or link only to documents that exist.
-4. Use `related` for the main entry points to the track.
+Use `npm ci` instead of `npm install` when you want a clean install that matches `package-lock.json` exactly. The CI workflow uses `npm ci`.
 
-## 4. Create a Session page
+## 3. Run the local development server
 
-1. Copy `templates/session.mdx` to `src/content/docs/sessions/<nn>-<slug>.mdx`, where `<nn>` is a zero-padded sequence such as `02`.
-2. Set `type: session` and `sessionNumber` to the matching positive whole number, for example `sessionNumber: 2`. `sessionNumber` is required for sessions and displayed as `Session 02`.
-3. Optionally set `track` to the slug of the Learning Track the session belongs to.
-4. Include a session overview, learning objectives, topics covered, reusable preparation links, practical work, references, and any public session-specific notes.
-5. Link to the reusable Knowledge Base articles and exercises. Do not paste their explanations into the session page.
-6. The session template imports existing educational panels (`.astro` files). Adjust the relative import path if you place the file in a nested folder; from `sessions/` the path to `src/components/` is `../../../components/`.
+Start the local site:
 
-## 5. Create a Practical Exercise
+```bash
+npm run dev
+```
 
-1. Copy `templates/practical-exercise.mdx` to `src/content/docs/exercises/<slug>.mdx` and use `type: exercise`.
-2. Set `difficulty` to `beginner`, `intermediate`, or `advanced`, and optionally set `track` to the related Learning Track slug.
-3. State the problem, requirements, constraints, hints, expected outcome, and related documentation. Make the constraints specific enough that a learner can tell whether they met them.
-4. Link related Knowledge Base articles and sessions in `related` as well as in the body where useful.
-5. Do not include credentials, private endpoints, or personal data in instructions or examples.
+Open the local URL printed by Astro (usually <http://localhost:4321>). The dev server rebuilds when you save a document. Stop it with `Ctrl+C`.
 
-## Write frontmatter
+If the port is already in use, choose another one:
 
-Every file starts with YAML between `---` fences. The schema validates fields at build time and rejects unknown keys. Here is a typical content document:
+```bash
+npm run dev -- --port 4322
+```
+
+Use the dev server while writing. It shows draft documents with a draft notice, so you can preview unfinished work.
+
+## 4. Find the right content directory
+
+Every public document lives under `src/content/docs/`. The directory and file name become the public URL.
+
+| Content type | `type` value | Directory | Template |
+| --- | --- | --- | --- |
+| Knowledge Base article | `knowledge-base` | `src/content/docs/knowledge-base/<discipline>/` | `templates/knowledge-base-article.md` |
+| Technical note | `note` | `src/content/docs/notes/` | `templates/note.md` |
+| Session | `session` | `src/content/docs/sessions/` | `templates/session.mdx` |
+| Practical exercise | `exercise` | `src/content/docs/exercises/` | `templates/practical-exercise.mdx` |
+| Learning track | `learning-track` | `src/content/docs/learning-tracks/` | `templates/learning-track.md` |
+| Site or contributor page | `page` | `src/content/docs/contributing/` or an existing page folder | Copy a nearby page |
+
+Use lowercase kebab-case file names. Drop `src/content/docs/`, the file extension, and add a trailing slash to get the public URL. For example, `src/content/docs/notes/why-http-is-stateless.md` is published at `/notes/why-http-is-stateless/`.
+
+Use `.md` for ordinary Markdown. Use `.mdx` only when the page imports an Astro component from `src/components/`.
+
+A new Knowledge Base discipline also needs:
+
+1. A labeled nested sidebar group in `astro.config.mjs` under **Knowledge Base** that autogenerates from `knowledge-base/<discipline>/`.
+2. An overview page at `src/content/docs/knowledge-base/<discipline>/index.md` with `type: page` and `sidebar.hidden: true`.
+3. An entry in `CATEGORY_OVERVIEWS` in `src/utils/content.ts` so breadcrumbs and category links resolve.
+
+## 5. Create a document from a template
+
+Copy the matching template into the correct directory and rename it with your slug. Examples:
+
+```bash
+# Knowledge Base article
+cp templates/knowledge-base-article.md src/content/docs/knowledge-base/backend-engineering/my-article.md
+
+# Technical note
+cp templates/note.md src/content/docs/notes/my-note.md
+
+# Session
+cp templates/session.mdx src/content/docs/sessions/02-my-session.mdx
+
+# Practical exercise
+cp templates/practical-exercise.mdx src/content/docs/exercises/my-exercise.mdx
+
+# Learning track
+cp templates/learning-track.md src/content/docs/learning-tracks/my-track.md
+```
+
+Replace every placeholder, including `"Your Name"`, `"YYYY-MM-DD"`, `<discipline>`, and `<article-slug>`. Keep the section headings that fit the content type. Remove optional sections only when they add no value.
+
+## 6. Write valid frontmatter
+
+Every document starts with YAML between `---` fences. The content schema in `src/content.config.ts` validates fields at build time and rejects unknown keys.
 
 ```yaml
 ---
@@ -93,46 +130,65 @@ related:
 
 Field rules:
 
-- **All documents:** `title`, `description`, and `type` are required. `type` must be `knowledge-base`, `learning-track`, `session`, `note`, `exercise`, or `page`.
-- **Content documents (all types except `page`):** `author` and `publishedAt` are required.
-- **Dates:** use quoted ISO `YYYY-MM-DD`; `updatedAt` needs `publishedAt` and cannot be earlier. Invalid calendar dates fail validation.
+- **All documents:** `title`, `description`, and `type` are required. `title` and `description` must be non-empty.
+- **Content documents:** all types except `page` also need `author` and `publishedAt`.
+- **Dates:** use quoted ISO `YYYY-MM-DD`. `updatedAt` requires `publishedAt` and cannot be earlier. Invalid calendar dates fail validation.
 - **Sessions:** `sessionNumber` is required and must be a positive whole number. Do not use it on other types.
-- **Tracks:** `track` is optional for Knowledge Base, session, note, and exercise documents and must reference a published learning-track slug.
-- **Learning Track metadata:** `audience` (a short sentence about who the track is for) and `startHere` (a published docs slug) are optional and only valid on learning-track documents. The homepage uses them to explain who the track serves and where to begin.
-- **Featured content:** set `featured: true` on a small number of content documents to show them in the homepage Featured content section. The section shows up to three featured documents and hides itself when none are marked. `featured` is not valid on `page` documents.
-- **Related links:** `related` is an array of unique docs slugs without a leading slash or extension.
-- **`type: page`:** use this for site pages such as contributor docs. `author` and `publishedAt` are optional, while `sessionNumber`, `track`, and `difficulty` are not allowed.
-- **Draft:** set `draft: true` to hide an unfinished document from the production build. It still appears in local development.
+- **Track references:** `track` is optional for Knowledge Base, session, note, and exercise documents. It must reference a published learning-track slug.
+- **Learning Track metadata:** `audience` and `startHere` are optional and valid only on learning-track documents. The homepage uses them to explain who the track serves and where to begin.
+- **Featured content:** set `featured: true` on a small number of content documents. The homepage shows up to three and hides the section when none are marked. `featured` is not valid on `page` documents.
+- **Related links:** `related` is an array of unique docs slugs with no leading slash and no file extension.
+- **`type: page`:** use this for site and contributor pages. `author` and `publishedAt` are optional. `sessionNumber`, `track`, `difficulty`, `featured`, `audience`, and `startHere` are not allowed.
+- **Draft:** set `draft: true` to keep an unfinished document out of production builds. See [Draft handling](#draft-handling) below.
 
-If a build reports a schema error, fix the named file and field. Never weaken the schema to accept a typo or a malformed date.
+If a build or validation run reports a schema error, fix the named file and field. Do not weaken the schema to accept a typo or a malformed date.
 
-## Homepage discovery
-
-The homepage is generated from the content collection, so there is no list of titles or URLs to maintain:
-
-- **Knowledge Base categories** come from published `knowledge-base` articles grouped by discipline folder. A category appears only when it has a published article and a discipline overview page (`knowledge-base/<discipline>/index.md`) with a title and description.
-- **Learning Tracks** come from published `learning-track` documents, using `audience`, `startHere`, and `related` frontmatter.
-- **Recently updated** comes from published content documents ordered by `updatedAt`, then `publishedAt`. Drafts are always excluded.
-- **Featured content** comes from documents with `featured: true`.
-- **Start exploring** counts come from published documents and section overview pages.
-
-Add a new discipline by creating its folder, its overview page, and at least one published article. No homepage edit is needed.
-
-## Link related documents
+## 7. Add links between documents
 
 There are two complementary ways to link content without copying it:
 
-1. **Related cards:** list docs slugs in `related` frontmatter. The page footer renders a Related content section with the title, type label, and description of each target. Missing, self-referencing, or draft targets in a published document fail the production build.
+1. **Related cards:** list docs slugs in `related` frontmatter. The page footer renders a Related content section with the title, type, and description of each target. Missing, self-referencing, or draft targets in a published document fail validation and the production build.
 2. **Inline links:** write ordinary Markdown links to absolute site paths, such as `[The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/)`. Use inline links when the reader needs the reference at a specific point in the explanation.
 
-Use `track` when an article, note, session, or exercise should expose its Learning Track relationship in the page metadata. A Learning Track itself should link to reusable articles in its sequence; a session or exercise should link back to the article it applies.
+Use `track` when an article, note, session, or exercise should show its Learning Track relationship in the page metadata. A Learning Track should link to reusable articles in its sequence. A session or exercise should link back to the article it applies.
 
-## Add images and diagrams
+Do not copy an explanation from another document. Link to it instead.
 
-- Put content images in `src/assets/` so Astro can optimize them. Reference them from Markdown with a path relative to the document. For a file in `knowledge-base/backend-engineering/`, that looks like `../../../../assets/request-path.webp`; adjust the number of `../` segments for the document's depth.
+## 8. Add code blocks and diagrams
+
+Use fenced code blocks with a language identifier so syntax highlighting, the language label, and the copy button work:
+
+````md
+```ts title="server/handler.ts" showLineNumbers
+export function handle(raw: string) {
+  return JSON.parse(raw);
+}
+```
+````
+
+- `title="..."` labels the block's filename or purpose.
+- `showLineNumbers` opts a block into line numbers. They are off by default.
+- `wrap` wraps long lines instead of horizontal scrolling. Omit it when alignment matters, such as commands or aligned output.
+- Keep examples small. Never paste credentials or real tokens.
+
+Render diagrams from a fenced `mermaid` block. Diagrams become static inline SVG at build time, so no Mermaid script ships to the browser. Both `.md` and `.mdx` support this. Include `title`, `caption`, and `description`:
+
+````md
+```mermaid title="Cache lookup path" caption="Figure 1. A read checks each layer in order." description="A left-to-right flowchart: Browser to CDN edge to Reverse proxy to Application cache to Database."
+flowchart LR
+  B[Browser] --> C[CDN edge] --> P[Reverse proxy] --> A[Application cache] --> D[(Database)]
+```
+````
+
+In `.mdx`, the `<Mermaid>` component accepts the same diagram as a `code` prop plus `title`, `caption`, and `description` props. Keep node labels short, do not rely on color alone, and repeat the essential message in the caption or nearby prose. Invalid Mermaid syntax fails the build with the document path. Wide diagrams scroll inside their own panel.
+
+## 9. Add local images
+
+- Put content images in `src/assets/` so Astro can optimize them.
+- Reference them from Markdown with a path relative to the document. For a file in `knowledge-base/backend-engineering/`, that is `../../../../assets/request-path.webp`. Adjust the number of `../` segments for the document's depth.
 - Use `public/` only for shared static assets that do not need optimization, such as a favicon. Reference those with a root path such as `/favicon.svg`.
-- Write alt text that communicates the point of the image, for example: `![A request crossing DNS, TCP/TLS, HTTP, and application boundaries](../../../../assets/request-path.webp)`. If the diagram contains text the reader needs, repeat the essential information in prose or a table.
-- Prefer the `Figure` component in `.mdx` when a responsive image needs a caption, credit, or explicit responsive sizing. `alt` is required:
+- Write alt text that communicates the point of the image. Do not start alt text with "Image of" or "Picture of".
+- Use the `Figure` component in `.mdx` when an image needs a caption, credit, or explicit sizing:
 
 ```mdx
 import Figure from "../../../../components/media/Figure.astro";
@@ -146,39 +202,151 @@ import requestPath from "../../../../assets/request-path.webp";
 />
 ```
 
-- Render diagrams from text with a fenced `mermaid` block. Diagrams are rendered to static inline SVG at build time — no Mermaid script ships to the browser. Both `.md` and `.mdx` support this. Give every diagram a `title`, `caption`, and `description` so the figure and its accessible alternative are complete:
+If a diagram contains essential text, repeat the information in prose or a table. Do not embed remote iframes, large client scripts, or external diagram hosts. Keep secrets, private infrastructure names, and personal data out of all images.
 
-````md
-```mermaid title="Cache lookup path" caption="Figure 1. A read checks each layer in order." description="A left-to-right flowchart: Browser to CDN edge to Reverse proxy to Application cache to Database."
-flowchart LR
-  B[Browser] --> C[CDN edge] --> P[Reverse proxy] --> A[Application cache] --> D[(Database)]
+## 10. Preview the document
+
+Keep `npm run dev` running and open your page at its local URL. Check each item:
+
+- **Rendering:** headings, paragraphs, lists, and callouts render correctly.
+- **Navigation:** the page appears in the expected sidebar group or has the intended `sidebar` settings. Drafts appear in development with a draft notice.
+- **Internal links:** click each inline link and each Related content card. They should reach the intended page.
+- **Frontmatter:** the page title, description, metadata row, and type label are correct.
+- **Images:** every image loads, has useful alt text, and does not overflow the column.
+- **Code blocks:** the language label, title, optional line numbers, and copy button work.
+- **Mermaid diagrams:** each diagram renders, is readable in light and dark themes, and scrolls on narrow screens.
+- **Responsive layout:** check a narrow window for horizontal overflow.
+
+## 11. Run validation
+
+Run the fast checks before committing:
+
+```bash
+npm run validate
 ```
-````
 
-- In `.mdx`, `<Mermaid>` accepts the same diagram as a `code` prop plus `title`, `caption`, and `description` props when the source needs to be computed or stored in a variable. Mermaid diagrams use the active theme's colors automatically, and wide diagrams scroll inside their own panel rather than overflowing the article. Keep node labels short, do not rely on color alone to carry meaning, and include the diagram's essential message in the caption or surrounding prose. Invalid Mermaid syntax fails the build with the document path.
-- Do not embed remote iframes, large client scripts, or external diagram hosts in content. Keep secrets, private infrastructure names, and personal data out of all diagrams and screenshots.
+`npm run validate` runs two steps:
 
-## Use code blocks
+1. `npm run check` runs Astro and TypeScript checks.
+2. `node scripts/validate-content.mjs` checks the content files.
 
-Use fenced code blocks with a language identifier so syntax highlighting, the automatic language label, and the copy button work:
+The content validator checks:
 
-````md
-```ts title="server/handler.ts" showLineNumbers
-export function handle(raw: string) {
-  return JSON.parse(raw);
-}
+- required frontmatter fields, date formats, and type-specific rules;
+- broken internal links and relative links;
+- missing local images and empty image alt text;
+- missing local MDX imports;
+- published documents that link to drafts or reference draft `related`, `track`, or `startHere` slugs;
+- formatting consistency: LF line endings, spaces instead of tabs, no trailing whitespace, and a final newline.
+
+Then run the production build and preview it:
+
+```bash
+npm run build
+npm run preview
 ```
-````
 
-- `title="..."` labels the block's filename or purpose.
-- `showLineNumbers` opts a block into line numbers. They are off by default so short snippets stay uncluttered.
-- `wrap` wraps long lines instead of horizontal scrolling; omit it when alignment matters, such as commands or aligned output. Long blocks scroll inside the code frame and remain focusable with the keyboard.
-- Keep examples small enough to read in the article. Prefer one focused snippet over a full file, use comments to explain non-obvious intent, and never paste credentials or real tokens. Inline code such as `npm run check` uses single backticks.
+`npm run build` performs the full authoritative validation: the complete frontmatter schema, structured cross-references, Mermaid syntax, component rendering, and Pagefind search index generation. It also excludes drafts. `npm run preview` serves the production output so you can check the built page. Both commands must pass before you open a pull request.
 
-## Callouts, tables, and terminology
+## 12. Commit changes
 
-- In `.md`, use Starlight asides such as `:::note[Title]`, `:::caution[Title]`, and `:::danger[Title]`. Keep them brief and reserve them for information the reader could miss.
-- In `.mdx`, reuse `Alert` rather than creating a one-off callout. It supports four semantic variants — `info`, `important`, `warning`, and `danger` — and the variant label is used as the default title when `title` is omitted:
+Create a branch, review your changes, and commit only the files for your change:
+
+```bash
+git switch -c docs/your-change
+git status
+git diff
+git add src/content/docs/path/to/your-document.md
+git commit -m "docs: add your document"
+```
+
+Use a clear commit message, such as `docs: add caching article` or `docs: fix broken retry example`. Include template, component, or config changes in the same commit only when they are part of the change.
+
+## 13. Open a pull request
+
+Push the branch and open a pull request on GitHub:
+
+```bash
+git push -u origin docs/your-change
+```
+
+In the pull request description, explain what the document teaches and which pages it links to. Keep the change focused on one topic. The repository CI workflow runs on pushes and pull requests:
+
+1. `npm ci`
+2. `npm run validate`
+3. `npm run build`
+
+Fix any failure before requesting review. A reviewer checks accuracy, structure, links, and tone. After approval, merge the pull request and delete the branch. Do not use an in-app editor or backend service; all collaboration happens in Git and pull requests.
+
+## 14. Understand the publishing process
+
+When a change is merged into the public branch, the site is built as static output and published. Every published document becomes HTML, appears in its sidebar group and navigation, and is indexed by Pagefind search. Its text, metadata, and links are public.
+
+### Draft handling
+
+Set `draft: true` in frontmatter to keep an unfinished document out of production:
+
+```yaml
+draft: true
+```
+
+Draft behavior:
+
+- **Local development:** the draft page renders at its URL with a draft notice. You can preview it and link to other drafts while working.
+- **Production build:** Starlight removes the draft route, its sidebar and navigation entry, and its Pagefind search entry. It does not produce an HTML file for the draft.
+- **Validation:** `npm run validate` rejects links from published documents to draft documents. A draft may reference another draft while previewing locally.
+- **Verification:** run `npm run build` and `npm run preview`, then confirm that the draft URL is absent and the draft does not appear in search.
+- **Publishing a draft:** remove `draft: true` (or set it to `false`), then run `npm run validate` and `npm run build` again.
+
+Do not rely on a hidden navigation entry, `sidebar.hidden`, or an unlisted URL to protect content. Those are navigation controls, not access control. Anything committed to a public repository can be read in the repository or its history even if it is not on the website.
+
+:::caution[Never commit private material]
+Never commit secrets, API keys, access tokens, private member information, or internal-only instructions in content files, drafts, images, or examples. Draft is not a permission system.
+:::
+
+## Recipes for each content type
+
+### Knowledge Base article
+
+1. Copy `templates/knowledge-base-article.md` to `src/content/docs/knowledge-base/<discipline>/<topic-slug>.md` and use `type: knowledge-base`.
+2. Follow the structure: **Introduction**, **Problem**, **Motivation**, **Conceptual explanation**, **Internal mechanics**, **Implementation examples**, **Trade-offs and limitations**, **Related topics**, and **Further reading**. Every section does not need equal length, but the article should explain why the idea exists, how it works, how to apply it, and what it costs.
+3. Keep the article reusable outside a training season or session. Link to a session or exercise when relevant, but do not make the explanation depend on them.
+4. Link related notes, exercises, or sessions in `related` instead of copying their material.
+
+### Technical note
+
+1. Copy `templates/note.md` to `src/content/docs/notes/<slug>.md` and use `type: note`.
+2. Keep it short and focused: **Context**, **Core observation**, an **Example** where useful, and **Related references**.
+3. A note does not need the full article structure. Link to a reusable article when the full explanation exists.
+4. Add `related` links so readers can move between the note and longer material.
+
+### Learning track
+
+1. Copy `templates/learning-track.md` to `src/content/docs/learning-tracks/<slug>.md` and use `type: learning-track`.
+2. Fill in **Description**, **Intended audience**, **Prerequisites**, **Learning sequence**, **Suggested practical work**, and **How to use this track**. Set `audience` and `startHere` frontmatter for the homepage.
+3. Link to existing Knowledge Base articles, sessions, and exercises instead of duplicating their contents. If a needed document does not exist yet, write it first.
+4. Use `related` for the main entry points to the track.
+
+### Session
+
+1. Copy `templates/session.mdx` to `src/content/docs/sessions/<nn>-<slug>.mdx`, where `<nn>` is a zero-padded sequence such as `02`.
+2. Set `type: session` and `sessionNumber` to the matching positive whole number, for example `sessionNumber: 2`. It is displayed as `Session 02`.
+3. Optionally set `track` to the slug of the Learning Track.
+4. Include a session overview, learning objectives, prerequisites, agenda, topics covered, reusable Knowledge Base links, practical work, references, and public session notes.
+5. The session template imports existing educational panels. From `sessions/`, the path to `src/components/` is `../../../components/`. Adjust it when the file is nested deeper.
+
+### Practical exercise
+
+1. Copy `templates/practical-exercise.mdx` to `src/content/docs/exercises/<slug>.mdx` and use `type: exercise`.
+2. Set `difficulty` to `beginner`, `intermediate`, or `advanced`, and optionally set `track`.
+3. State the **Problem statement**, **Requirements**, **Constraints**, **Expected outcome**, **Hints**, and **Related concepts**. Make the constraints specific enough that a learner can tell whether they met them.
+4. Link related Knowledge Base articles and sessions in `related` and in the body where useful.
+5. Do not include credentials, private endpoints, or personal data.
+
+## Callouts, tables, and educational components
+
+- In `.md`, use Starlight asides such as `:::note[Title]`, `:::caution[Title]`, and `:::danger[Title]`. Keep them brief.
+- In `.mdx`, reuse `Alert` instead of creating a one-off callout. It supports `info`, `important`, `warning`, and `danger` variants, and the variant label is the default title:
 
 ```mdx
 import Alert from "../../../../components/ui/Alert.astro";
@@ -188,7 +356,7 @@ import Alert from "../../../../components/ui/Alert.astro";
 </Alert>
 ```
 
-- Write comparison tables with a header row. Tables scroll horizontally inside a focusable region on narrow screens, so keep cells concise and avoid using tables for page layout.
+- Write comparison tables with a header row. Tables scroll horizontally inside a focusable region on narrow screens. Keep cells concise.
 - Use definition lists for terms and compact glossaries:
 
 ```md
@@ -199,52 +367,26 @@ Revalidation
 : Asking the origin whether a stale cached copy is still usable.
 ```
 
-## Use educational components
-
-Session and exercise pages compose existing Astro components in `.mdx`. Import only what the page needs; each component wraps the shared `LearningPanel` and exposes an optional `title`, `id`, `eyebrow`, `headingLevel`, and `class`:
+Session and exercise pages compose existing Astro components in `.mdx`. Each component wraps the shared `LearningPanel` and accepts `title`, `id`, `eyebrow`, `headingLevel`, and `class`. Import only what the page needs:
 
 - `LearningObjectives` — what the reader will be able to do.
 - `KeyTakeaways` — the few points worth remembering.
 - `ImportantConcepts` — terms and distinctions that need precision.
 - `Prerequisites` — knowledge, tools, or reading required first.
-- `WorkedExample` — a reasoning walkthrough that shows the evidence or decision process.
+- `WorkedExample` — a reasoning walkthrough that shows evidence or decisions.
 - `PracticalExercise` — a hands-on task linked to an exercise page.
 - `FurtherReading` — curated public references.
 
-From a file directly under `sessions/` or `exercises/`, imports use `../../../components/teaching/<Component>.astro`. Use `.mdx` when importing components. Keep panels focused: do not hide ordinary explanations inside them or duplicate the same content in multiple panels.
+From a file directly under `sessions/` or `exercises/`, imports use `../../../components/teaching/<Component>.astro`. Use `.mdx` when importing components. Keep panels focused.
 
-## Preview and validate locally
+## Homepage discovery
 
-Install dependencies once, then use the development server while writing:
+The homepage is generated from the content collection, so there is no list of titles or URLs to maintain:
 
-```bash
-npm install
-npm run dev
-```
+- **Knowledge Base categories** come from published `knowledge-base` articles grouped by discipline folder. A category appears only when it has a published article and a discipline overview page with a title and description.
+- **Learning Tracks** come from published `learning-track` documents, using `audience`, `startHere`, and `related` frontmatter.
+- **Recently updated** comes from published content documents ordered by `updatedAt`, then `publishedAt`. Drafts are always excluded.
+- **Featured content** comes from documents with `featured: true`.
+- **Start exploring** counts come from published documents and section overview pages.
 
-Open the local URL printed by Astro. Draft documents are available in development with a draft notice. Before sharing or opening a pull request, run:
-
-```bash
-npm run check
-npm run build
-npm run preview
-```
-
-`npm run check` runs Astro and TypeScript checks. `npm run build` validates frontmatter and cross-references, excludes drafts, generates the static site, and builds the Pagefind search index. `npm run preview` serves the production build so you can verify that the draft is absent and the page appears in navigation and search. Use a temporary draft to verify exclusion if needed, then remove or publish it.
-
-## Submit changes through Git
-
-Work on a branch, review the diff, and open a pull request:
-
-```bash
-git switch -c docs/your-change
-git status
-git diff
-git add src/content/docs/path/to/your-document.md
-git commit -m "docs: add your document"
-git push -u origin docs/your-change
-```
-
-Include templates or component changes in the same commit only when they are part of the change. In the pull request, explain what the document teaches and which pages it links to. The repository's CI workflow runs a clean install, `npm run check`, and `npm run build` on pushes and pull requests.
-
-Remember that publishing is public: a merged document becomes part of the static site and search index. Drafts are not access control, and Git history or repository access is separate from website visibility. Never commit secrets or private information.
+Add a new discipline by creating its folder, its overview page, and at least one published article. No homepage edit is needed.
