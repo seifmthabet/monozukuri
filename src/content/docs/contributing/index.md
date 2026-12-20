@@ -98,6 +98,10 @@ Related values are docs slugs: no leading slash, no `/docs/` prefix, and no `.md
 
 Use `track` when a session, exercise, article, or note should display a link to its Learning Track in the page metadata. Learning Track pages should link to reusable articles rather than copying their explanations. Session and exercise pages should link to the reusable Knowledge Base article they apply.
 
+Category overview pages use `type: page` with `sidebar.hidden: true` and live at routes such as `knowledge-base/backend-engineering/index.md`. Breadcrumbs and the "Back to category" footer link resolve category routes and labels from `CATEGORY_OVERVIEWS` in `src/utils/content.ts`; add an entry there when you add or rename a category overview page.
+
+Diagrams rendered from `mermaid` fences, definition lists, responsive figures, table scroll regions, callouts, code block labels and line numbers, and educational components are documented in the [Authoring guide](/contributing/authoring-guide/).
+
 Inline Markdown links are ordinary links and are not checked by the schema. Recheck them when moving or renaming a document.
 
 ## Public publishing and drafts

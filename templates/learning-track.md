@@ -37,3 +37,5 @@ Use the actual published slugs in the links. Do not paste the linked explanation
 ## How to use this track
 
 Describe how a learner should move through the sequence, what to write down, and when to revisit an earlier step. Link related entry points in `related` frontmatter and in the prose where useful.
+
+<!-- Optional: a Mermaid fence or table can summarize how the steps connect. See /contributing/authoring-guide/. -->

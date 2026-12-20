@@ -11,10 +11,15 @@ difficulty: beginner
 related:
   - knowledge-base/backend-engineering/http-request-lifecycle
   - exercises/curl-request-inspection
+  - knowledge-base/backend-engineering/idempotency-and-safe-retries
 ---
 
 import LearningObjectives from "../../../components/teaching/LearningObjectives.astro";
+import KeyTakeaways from "../../../components/teaching/KeyTakeaways.astro";
+import ImportantConcepts from "../../../components/teaching/ImportantConcepts.astro";
+import WorkedExample from "../../../components/teaching/WorkedExample.astro";
 import PracticalExercise from "../../../components/teaching/PracticalExercise.astro";
+import Mermaid from "../../../components/media/Mermaid.astro";
 
 ## Session overview
 
@@ -27,6 +32,25 @@ This session turns the request lifecycle into a diagnostic sequence. We trace on
 - Explain why a timeout does not reveal whether server-side work completed.
 </LearningObjectives>
 
+<Mermaid
+  id="session-request-sequence"
+  title="Session 01 request sequence"
+  caption="Figure 1. The same HTTP exchange crosses several boundaries; each response line tells you about one exchange, not every layer behind it."
+  description="A sequence diagram with Browser and Server participants. The browser sends GET /orders and the server returns 200 OK. The note below the diagram explains that the response proves an HTTP exchange completed, not that every dependency succeeded."
+  code={`sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  B->>S: GET /orders
+  S-->>B: 200 OK
+`}
+/>
+
+<ImportantConcepts id="important-concepts" title="Important concepts">
+- **Transport success** means bytes reached the peer; it says nothing about the application result.
+- **HTTP semantics** describe the method, status, headers, and body; a `200` still may contain an application-level failure.
+- **Application outcome** is what the service actually did. Only application evidence can confirm whether a write happened.
+</ImportantConcepts>
+
 ## Topics covered
 
 - The difference between transport success and application success.
@@ -36,7 +60,17 @@ This session turns the request lifecycle into a diagnostic sequence. We trace on
 
 ## Reusable preparation
 
-Read [The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/) before the session. We will refer to its stages rather than repeat the full explanation here.
+Read [The HTTP Request Lifecycle](/knowledge-base/backend-engineering/http-request-lifecycle/) before the session. We will refer to its stages rather than repeat the full explanation here. Keep [Idempotency and Safe Retries](/knowledge-base/backend-engineering/idempotency-and-safe-retries/) nearby when we discuss what to do after a timeout.
+
+## Worked example
+
+<WorkedExample id="session-worked-example" title="From “it failed” to evidence" eyebrow="Walkthrough">
+A teammate reports: *"The order request was slow and then failed."* Work through the claim before touching code:
+
+1. **Ask what the client observed.** A timeout means the client stopped waiting after its deadline. It does not show whether the server received the request, finished the write, or was still working.
+2. **Collect the response evidence.** If any response arrived, record its status, relevant headers, and body. A gateway `502` narrows the fault to the upstream exchange; a `422` points to application validation.
+3. **Decide whether a retry is safe.** A read can usually be retried. A create operation needs the idempotency contract from the reusable article, or the retry can duplicate the order.
+</WorkedExample>
 
 ## Practical work
 
@@ -52,3 +86,9 @@ Complete [Inspect a Request with curl](/exercises/curl-request-inspection/) duri
 ## Session notes
 
 Bring a terminal with `curl` installed. Use only public endpoints, and keep credentials out of shell history and screenshots.
+
+<KeyTakeaways id="session-takeaways" title="Key takeaways">
+- Name the boundary before naming the failure.
+- Separate what a status code proves from what you still need to verify.
+- Treat retries as a design decision with an explicit contract.
+</KeyTakeaways>

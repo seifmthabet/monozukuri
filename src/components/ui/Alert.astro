@@ -1,9 +1,10 @@
 ---
-type AlertVariant = 'info' | 'warning' | 'error';
+type AlertVariant = 'info' | 'important' | 'warning' | 'danger';
 
 interface Props {
+  /** Defaults to the semantic label for the variant. Pass an empty string to hide it. */
   title?: string;
-  variant?: AlertVariant;
+  variant?: AlertVariant | 'error';
   role?: 'note' | 'alert' | 'status';
   class?: string;
 }
@@ -15,17 +16,34 @@ const {
   class: className,
 } = Astro.props as Props;
 
-const roleAttr = role ?? (variant === 'error' ? 'alert' : 'note');
-const icon = variant === 'info' ? 'i' : '!';
+const normalizedVariant: AlertVariant = variant === 'error' ? 'danger' : variant;
+const variantLabels: Record<AlertVariant, string> = {
+  info: 'Information',
+  important: 'Important',
+  warning: 'Warning',
+  danger: 'Danger',
+};
+const variantIcons: Record<AlertVariant, string> = {
+  info: 'i',
+  important: '!',
+  warning: '!',
+  danger: '!',
+};
+const titleText =
+  title === '' ? undefined : (title ?? variantLabels[normalizedVariant]);
+const roleAttr = role ?? (normalizedVariant === 'danger' ? 'alert' : 'note');
 ---
 
 <aside
-  class:list={['alert', `alert-${variant}`, className]}
+  class:list={['alert', `alert-${normalizedVariant}`, className]}
+  data-variant={normalizedVariant}
   role={roleAttr}
 >
-  <span class="alert__icon" aria-hidden="true">{icon}</span>
+  <span class="alert__icon" aria-hidden="true">
+    {variantIcons[normalizedVariant]}
+  </span>
   <div class="alert__content">
-    {title && <strong class="alert__title">{title}</strong>}
+    {titleText && <strong class="alert__title">{titleText}</strong>}
     <div><slot /></div>
   </div>
 </aside>

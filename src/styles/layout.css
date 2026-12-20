@@ -912,6 +912,32 @@ site-search dialog::backdrop {
   color: var(--primary);
 }
 
+/* Category back link ----------------------------------------------------- */
+.category-back {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--primary);
+  font: var(--type-label-lg);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--motion-state);
+}
+
+.category-back:hover {
+  color: color-mix(in srgb, var(--primary) 82%, var(--on-background));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.category-back:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-sm);
+}
+
 /* Related content -------------------------------------------------------- */
 .related-content {
   display: flex;

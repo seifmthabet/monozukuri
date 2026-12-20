@@ -1,0 +1,23 @@
+---
+import LearningPanel from './LearningPanel.astro';
+import type { TeachingPanelProps } from './types';
+
+const {
+  title = 'Important concepts',
+  id = 'important-concepts',
+  eyebrow = 'Terminology',
+  headingLevel,
+  class: className,
+} = Astro.props as TeachingPanelProps;
+---
+
+<LearningPanel
+  kind="important-concepts"
+  title={title}
+  id={id}
+  eyebrow={eyebrow}
+  headingLevel={headingLevel}
+  class={className}
+>
+  <slot />
+</LearningPanel>

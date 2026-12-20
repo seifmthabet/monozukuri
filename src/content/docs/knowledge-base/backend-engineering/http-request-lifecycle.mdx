@@ -9,9 +9,14 @@ difficulty: beginner
 related:
   - notes/why-http-is-stateless
   - exercises/curl-request-inspection
+  - knowledge-base/backend-engineering/idempotency-and-safe-retries
+  - knowledge-base/backend-engineering/caching-layers-and-invalidation
 ---
 
 import Alert from "../../../../components/ui/Alert.astro";
+import Figure from "../../../../components/media/Figure.astro";
+import KeyTakeaways from "../../../../components/teaching/KeyTakeaways.astro";
+import requestPath from "../../../../assets/request-path.webp";
 
 ## Problem
 
@@ -27,6 +32,17 @@ HTTP is a stateless request/response protocol. A client sends a method, a target
 
 Each request is independent at the protocol level. If an application needs continuity — a login, a cart, a retry-safe operation — it must represent that continuity explicitly through identifiers, tokens, or stored state.
 
+## Key terms
+
+Name resolution
+: Turning a hostname into an IP address. A stale or missing DNS record fails before any HTTP bytes are sent.
+
+Connection
+: The transport channel between client and server. For HTTPS, TLS also proves the server's identity and negotiates encryption before the request is sent.
+
+Idempotency
+: A contract that repeating an operation produces the same intended effect. It is an application property, not a guarantee provided by the network.
+
 ## Mechanics
 
 A request crosses several boundaries:
@@ -36,8 +52,15 @@ A request crosses several boundaries:
 | Name resolution | A hostname becomes an IP address through DNS. | Unknown host or stale record. |
 | Connection setup | TCP and, for HTTPS, TLS establish a secure channel. | Refused connection or certificate error. |
 | Request delivery | Headers and body travel to the origin or proxy. | Timeout, reset, or oversized payload. |
-| Application handling | Routing, validation, business logic, and storage run. | Validation error, unhandled exception, slow dependency. |
+| Application handling | Routing, validation, business logic, and storage run. | Validation error, unhandled exception, slow dependency, or slow response. |
 | Response delivery | Status, headers, and body return to the client. | Truncated response or client timeout. |
+
+<Figure
+  src={requestPath}
+  alt="A request moves from browser intent through DNS and TLS, a gateway, and a service; each boundary can fail independently and the response retraces the same path."
+  caption="Figure 1. A single request crosses four independent boundaries. A failure at any boundary produces evidence about that boundary, not proof about the others."
+  credit="MONOZUKURI Engineering"
+/>
 
 Proxies and load balancers can add their own status responses. A `502` from a gateway means the gateway could not get a valid response from its upstream; it does not prove the application code ran.
 
@@ -45,7 +68,7 @@ Proxies and load balancers can add their own status responses. A `502` from a ga
 
 A small client request makes the separate outcomes visible:
 
-```ts
+```ts title="client/health-check.ts" showLineNumbers
 const response = await fetch("https://api.example.com/health", {
   headers: { Accept: "application/json" },
   signal: AbortSignal.timeout(2_000),
@@ -64,6 +87,24 @@ The timeout aborts the exchange. The status check distinguishes an HTTP error fr
   Retrying is only safe when the operation is idempotent or has an idempotency key. A timeout does not tell you whether the server finished its work.
 </Alert>
 
+<Alert variant="important" title="Status codes are evidence, not a diagnosis">
+  A `502` or `504` points to a failure between the gateway and its upstream. It narrows the search; it does not identify the failing line of application code.
+</Alert>
+
+<Alert variant="warning" title="A timeout is ambiguous">
+  The client stopped waiting, but the server may still complete the operation. Collect status, headers, and timing before deciding whether a retry is safe.
+</Alert>
+
+<Alert variant="danger" title="Blind retries can duplicate writes">
+  Retrying a `POST` after a timeout can charge a card or create an order twice when the operation has no idempotency contract. See [Idempotency and Safe Retries](/knowledge-base/backend-engineering/idempotency-and-safe-retries/).
+</Alert>
+
 ## Engineering judgment
 
-Stateless request handling makes services easier to scale and reason about, but it pushes state into databases, caches, tokens, or edge layers. Each option has a cost: shared storage adds a dependency, while client-held state adds trust and expiry concerns. Start by making failures observable at each boundary, then decide where state belongs.
+Stateless request handling makes services easier to scale and reason about, but it pushes state into databases, caches, tokens, or edge layers. Each option has a cost: shared storage adds a dependency, while client-held state adds trust and expiry concerns. [Caching Layers and Invalidation](/knowledge-base/backend-engineering/caching-layers-and-invalidation/) shows how those choices repeat at each boundary. Start by making failures observable at each boundary, then decide where state belongs.
+
+<KeyTakeaways id="request-lifecycle-takeaways">
+- Transport success, HTTP success, and application success are separate claims.
+- A timeout proves the client stopped waiting, not that server work stopped.
+- Retry only with an explicit idempotency contract, and record the evidence you used.
+</KeyTakeaways>

@@ -2,6 +2,7 @@
 import EditLink from "virtual:starlight/components/EditLink";
 import LastUpdated from "virtual:starlight/components/LastUpdated";
 import Pagination from "virtual:starlight/components/Pagination";
+import CategoryBackLink from "../docs/CategoryBackLink.astro";
 import RelatedContent from "../docs/RelatedContent.astro";
 import { siteConfig } from "../../config/site";
 
@@ -9,6 +10,7 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="doc-footer">
+  <CategoryBackLink />
   <div class="doc-footer__meta">
     <EditLink />
     <LastUpdated />

@@ -1,9 +1,17 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { satteri } from "@astrojs/markdown-satteri";
 import { siteConfig } from "./src/config/site.ts";
+import { createContentHastPlugin } from "./src/utils/markdown-hast-plugins.ts";
 
 export default defineConfig({
+  markdown: {
+    processor: satteri({
+      features: { definitionList: true },
+      hastPlugins: [createContentHastPlugin()],
+    }),
+  },
   integrations: [
     starlight({
       title: siteConfig.name,

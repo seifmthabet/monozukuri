@@ -3,14 +3,17 @@
    ========================================================================== */
 
 .sl-markdown-content {
+  min-width: 0;
   font: var(--type-body-md);
   color: var(--on-background);
+  overflow-wrap: break-word;
 }
 
 .sl-markdown-content > :first-child {
   margin-block-start: 0;
 }
 
+/* Headings and anchors --------------------------------------------------- */
 :where(.sl-markdown-content) h1,
 :where(.sl-markdown-content) h2,
 :where(.sl-markdown-content) h3,
@@ -53,6 +56,57 @@
   font-weight: 600;
 }
 
+/* Starlight wraps headings with their anchor link; move rhythm to wrapper. */
+:where(.sl-markdown-content) .sl-heading-wrapper {
+  color: var(--on-background);
+  font-family: var(--font-headline);
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+:where(.sl-markdown-content) .sl-heading-wrapper.level-h1,
+:where(.sl-markdown-content) .sl-heading-wrapper.level-h2 {
+  margin-block: var(--space-section) var(--space-4);
+}
+
+:where(.sl-markdown-content) .sl-heading-wrapper.level-h3 {
+  margin-block: var(--space-8) var(--space-3);
+}
+
+:where(.sl-markdown-content) .sl-heading-wrapper.level-h4,
+:where(.sl-markdown-content) .sl-heading-wrapper.level-h5,
+:where(.sl-markdown-content) .sl-heading-wrapper.level-h6 {
+  margin-block: var(--space-6) var(--space-2);
+}
+
+:where(.sl-markdown-content) > .sl-heading-wrapper:first-child {
+  margin-block-start: 0;
+}
+
+:where(.sl-markdown-content)
+  .sl-heading-wrapper
+  > :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 0;
+}
+
+:where(.sl-markdown-content) .sl-anchor-link {
+  color: var(--primary);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--motion-state),
+    opacity var(--motion-state);
+}
+
+:where(.sl-markdown-content) .sl-anchor-link:hover {
+  color: var(--on-background);
+}
+
+:where(.sl-markdown-content) .sl-anchor-link:focus-visible {
+  opacity: 1;
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Text blocks ------------------------------------------------------------- */
 :where(.sl-markdown-content) p,
 :where(.sl-markdown-content) li,
 :where(.sl-markdown-content) dd {
@@ -82,6 +136,37 @@
   margin-block: var(--space-2);
 }
 
+:where(.sl-markdown-content) dl {
+  margin-block: var(--space-6);
+}
+
+:where(.sl-markdown-content) dt {
+  margin-block-start: var(--space-4);
+  color: var(--on-background);
+  font: var(--type-label-lg);
+  font-weight: 600;
+}
+
+:where(.sl-markdown-content) dt:first-child {
+  margin-block-start: 0;
+}
+
+:where(.sl-markdown-content) dt + dt {
+  margin-block-start: var(--space-2);
+}
+
+:where(.sl-markdown-content) dd {
+  margin-block: var(--space-1) 0;
+  margin-inline: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--border);
+  color: var(--secondary-text);
+}
+
+:where(.sl-markdown-content) dd + dt {
+  margin-block-start: var(--space-5);
+}
+
 :where(.sl-markdown-content) a {
   color: var(--primary);
   text-decoration: underline;
@@ -97,6 +182,12 @@
   color: color-mix(in srgb, var(--primary) 82%, var(--on-background));
   text-decoration-thickness: 2px;
   text-decoration-color: currentColor;
+}
+
+:where(.sl-markdown-content) a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: 2px;
 }
 
 :where(.sl-markdown-content) strong {
@@ -126,6 +217,13 @@
   color: var(--on-soft-accent);
 }
 
+:where(.sl-markdown-content) hr {
+  margin-block: var(--space-section);
+  border: 0;
+  border-block-start: 1px solid var(--border);
+}
+
+/* Inline code and keyboard keys ------------------------------------------ */
 :where(.sl-markdown-content) :not(pre) > code {
   padding: 0.1em 0.35em;
   border: 1px solid var(--border);
@@ -133,26 +231,7 @@
   background: var(--surface-subtle);
   color: var(--on-surface);
   font: var(--type-code-sm);
-}
-
-:where(.sl-markdown-content) pre:not(:where(.expressive-code) pre) {
-  max-width: 100%;
-  margin-block: var(--space-6);
-  padding: var(--space-4) var(--space-5);
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--code-bg);
-  color: var(--code-fg);
-  font: var(--type-code-md);
-}
-
-:where(.sl-markdown-content) pre:not(:where(.expressive-code) pre) code {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
+  overflow-wrap: anywhere;
 }
 
 :where(.sl-markdown-content) kbd {
@@ -165,16 +244,68 @@
   font: var(--type-code-sm);
 }
 
-:where(.sl-markdown-content) table {
-  display: block;
-  width: 100%;
+/* Plain code blocks ------------------------------------------------------- */
+:where(.sl-markdown-content)
+  pre:not(.mermaid-diagram__code, :where(.expressive-code) pre) {
+  max-width: 100%;
+  margin-block: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font: var(--type-code-md);
+  overflow-wrap: normal;
+  scrollbar-color: var(--border-strong) var(--code-bg);
+}
+
+:where(.sl-markdown-content)
+  pre:not(.mermaid-diagram__code, :where(.expressive-code) pre)
+  code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+/* Tables ------------------------------------------------------------------ */
+:where(.sl-markdown-content) .table-scroll {
   max-width: 100%;
   margin-block: var(--space-6);
   overflow-x: auto;
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  scrollbar-color: var(--border-strong) var(--surface-subtle);
+}
+
+:where(.sl-markdown-content) .table-scroll:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+:where(.sl-markdown-content) table {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--border);
   border-collapse: collapse;
   border-radius: var(--radius-md);
   font: var(--type-body-sm);
+  overflow-wrap: normal;
+}
+
+:where(.sl-markdown-content) .table-scroll > table {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Fallback for tables produced by components outside the HAST wrapper. */
+:where(.sl-markdown-content) > table {
+  display: block;
+  overflow-x: auto;
 }
 
 :where(.sl-markdown-content) th,
@@ -193,10 +324,15 @@
   text-transform: uppercase;
 }
 
-:where(.sl-markdown-content) tr:last-child td {
+:where(.sl-markdown-content) tbody tr:last-child td {
   border-block-end: 0;
 }
 
+:where(.sl-markdown-content) tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-subtle) 42%, transparent);
+}
+
+/* Images, figures, and captions ------------------------------------------ */
 :where(.sl-markdown-content) img,
 :where(.sl-markdown-content) video {
   display: block;
@@ -212,18 +348,45 @@
   margin-block: var(--space-6);
 }
 
+.figure {
+  max-width: 100%;
+  margin-block: var(--space-8);
+}
+
+.figure__media {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+:where(.sl-markdown-content) .figure .figure__image {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.figure__caption,
 :where(.sl-markdown-content) figcaption {
   margin-block-start: var(--space-2);
   color: var(--secondary-text);
   font: var(--type-body-sm);
 }
 
-:where(.sl-markdown-content) hr {
-  margin-block: var(--space-section);
-  border: 0;
-  border-block-start: 1px solid var(--border);
+.figure__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
 }
 
+.figure__credit {
+  font-style: italic;
+}
+
+/* Details, footnotes ------------------------------------------------------ */
 :where(.sl-markdown-content) details {
   margin-block: var(--space-4);
   padding-inline-start: var(--space-4);
@@ -235,6 +398,12 @@
   font: var(--type-label-lg);
   font-weight: 600;
   cursor: pointer;
+}
+
+:where(.sl-markdown-content) summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-sm);
 }
 
 :where(.sl-markdown-content) details[open] > summary {
@@ -253,7 +422,7 @@
   font: var(--type-body-sm);
 }
 
-/* Asides ----------------------------------------------------------------- */
+/* Asides ------------------------------------------------------------------ */
 .starlight-aside {
   margin-block: var(--space-6);
   padding: var(--space-4);
@@ -317,8 +486,107 @@
   text-decoration: underline;
 }
 
+/* Mermaid diagrams -------------------------------------------------------- */
+.mermaid-diagram {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block: var(--space-section);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.mermaid-diagram__canvas {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  justify-content: center;
+  padding: var(--space-2);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  scrollbar-color: var(--border-strong) var(--surface);
+}
+
+.mermaid-diagram__canvas svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.mermaid-diagram__canvas:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.mermaid-diagram--wide .mermaid-diagram__canvas--wide {
+  justify-content: flex-start;
+}
+
+.mermaid-diagram--wide .mermaid-diagram__canvas svg {
+  max-width: none;
+  flex: 0 0 auto;
+}
+
+.mermaid-diagram__hint {
+  margin: calc(var(--space-3) * -1 + 0.25rem) 0 0;
+  color: var(--secondary-text);
+  font: var(--type-body-sm);
+}
+
+.mermaid-diagram__caption {
+  margin: 0;
+  color: var(--secondary-text);
+  font: var(--type-body-sm);
+}
+
+.mermaid-diagram__source {
+  margin: 0;
+  padding-block-start: var(--space-3);
+  padding-inline-start: 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-inline-start: 0;
+}
+
+.mermaid-diagram__source > summary {
+  color: var(--secondary-text);
+  font: var(--type-label-md);
+  letter-spacing: var(--tracking-label-md);
+  text-transform: uppercase;
+}
+
+.mermaid-diagram__source[open] > summary {
+  margin-block-end: var(--space-2);
+}
+
+.mermaid-diagram__code {
+  margin-block: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--on-surface);
+  font: var(--type-code-sm);
+  white-space: pre;
+  overflow-wrap: normal;
+  scrollbar-color: var(--border-strong) var(--surface-subtle);
+}
+
+.mermaid-diagram__code:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 /* Expressive Code surfaces ----------------------------------------------- */
 .expressive-code {
+  max-width: 100%;
   margin-block: var(--space-6);
 }
 
@@ -329,10 +597,37 @@
   box-shadow: none;
 }
 
+.expressive-code .frame.has-title .header {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline-end: var(--space-3);
+  font: var(--type-label-md);
+  letter-spacing: var(--tracking-label-md);
+}
+
+.expressive-code .ec-language-label {
+  margin-inline-start: auto;
+  color: var(--code-muted);
+  font: var(--type-label-md);
+  letter-spacing: var(--tracking-label-md);
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .expressive-code pre {
+  max-width: 100%;
+  overflow-x: auto;
   border-color: var(--border);
   border-radius: var(--radius-md);
+  background: var(--code-bg);
+  color: var(--code-fg);
   scrollbar-color: var(--border-strong) var(--code-bg);
+}
+
+.expressive-code .gutter {
+  user-select: none;
 }
 
 .expressive-code .copy button {
@@ -355,4 +650,91 @@
 .expressive-code .copy button:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+/* Selection on dark code and diagram surfaces ---------------------------- */
+.expressive-code ::selection,
+.sl-markdown-content pre:not(.expressive-code pre) ::selection,
+.mermaid-diagram__code::selection {
+  background-color: color-mix(in srgb, var(--code-accent) 42%, var(--code-bg));
+  color: var(--code-fg);
+}
+
+/* Print ------------------------------------------------------------------- */
+@media print {
+  .page {
+    display: block;
+  }
+
+  .page > .header,
+  .sidebar,
+  .doc-layout__aside,
+  .page-sidebar__mobile,
+  .site-footer,
+  .pagination-links,
+  .doc-footer__meta,
+  .category-back,
+  .mermaid-diagram__source,
+  .sl-anchor-link {
+    display: none !important;
+  }
+
+  .main-frame {
+    max-width: none;
+    padding: 0;
+  }
+
+  .content-panel {
+    padding: 0;
+  }
+
+  .sl-markdown-content {
+    max-width: none;
+    color: #111;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .sl-markdown-content .sl-heading-wrapper,
+  .sl-markdown-content :is(h1, h2, h3, h4, h5, h6) {
+    color: #111;
+    break-after: avoid;
+  }
+
+  .sl-markdown-content :is(pre, figure, .alert, .learning-panel, .table-scroll) {
+    break-inside: avoid;
+  }
+
+  .sl-markdown-content .table-scroll,
+  .mermaid-diagram__canvas {
+    overflow: visible;
+  }
+
+  .table-scroll table {
+    font-size: 9pt;
+  }
+
+  .expressive-code .copy {
+    display: none !important;
+  }
+
+  .sl-markdown-content a {
+    color: #111;
+    text-decoration: underline;
+  }
+
+  .sl-markdown-content a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    word-break: break-all;
+  }
+
+  .mermaid-diagram {
+    border-color: #999;
+    background: #fff;
+  }
+
+  .mermaid-diagram__canvas svg {
+    max-width: 100% !important;
+  }
 }

@@ -13,7 +13,9 @@ related:
 ---
 
 import Prerequisites from "../../../components/teaching/Prerequisites.astro";
+import KeyTakeaways from "../../../components/teaching/KeyTakeaways.astro";
 import FurtherReading from "../../../components/teaching/FurtherReading.astro";
+import Alert from "../../../components/ui/Alert.astro";
 
 <Prerequisites id="prerequisites" title="Before you start">
 Read [Article title](/knowledge-base/<discipline>/<article-slug>/) or review the related session. List the tools and starting knowledge the learner needs.
@@ -35,6 +37,10 @@ Describe the situation and the task in concrete terms. The learner should know w
 - State the allowed scope and safety limits.
 - Do not include credentials, private endpoints, or personal data.
 
+<Alert variant="warning" title="Scope and safety">
+Use only endpoints and accounts you are authorized to test. State any limits on what may be changed, shared, or submitted.
+</Alert>
+
 ## Hints
 
 ### Hint 1 — First nudge
@@ -49,9 +55,14 @@ Point to the observation or tool that makes the next step clearer.
 
 Describe what a successful submission contains and how the learner can check it. Include the reasoning or explanation expected, not only a final answer.
 
+<KeyTakeaways id="key-takeaways" title="Key takeaways">
+- State what the exercise should make observable.
+- State the decision or explanation the learner should be able to defend.
+</KeyTakeaways>
+
 <FurtherReading id="further-reading" title="Related documentation">
 - [Article title](/knowledge-base/<discipline>/<article-slug>/)
 - Add a public reference with a short note about why it helps.
 </FurtherReading>
 
-<!-- Adjust import paths if the exercise file is nested deeper than src/content/docs/exercises/. -->
+<!-- Adjust import paths if the exercise file is nested deeper than src/content/docs/exercises/. See /contributing/authoring-guide/ for Alerts, Mermaid diagrams, tables, and code block options. -->

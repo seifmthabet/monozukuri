@@ -1,0 +1,30 @@
+---
+import { renderMermaidFigure } from "../../utils/mermaid";
+
+type Props = {
+  code: string;
+  title?: string;
+  caption?: string;
+  description?: string;
+  alt?: string;
+  id?: string;
+  class?: string;
+};
+
+const { code, title, caption, description, alt, id, class: className } = Astro.props;
+
+const uniqueId =
+  id ?? `mermaid-component-${crypto.randomUUID().slice(0, 8)}`;
+
+const figure = renderMermaidFigure({
+  source: code,
+  title,
+  caption,
+  description,
+  alt,
+  id: uniqueId,
+  class: className,
+});
+---
+
+<Fragment set:html={figure.html} />

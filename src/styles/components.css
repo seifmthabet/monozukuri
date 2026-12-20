@@ -22,6 +22,22 @@
   color: var(--on-soft-accent);
 }
 
+.alert-important {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  border-inline-start-color: var(--primary);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.alert-important .alert__icon,
+.alert-important .alert__title {
+  color: var(--primary);
+}
+
+.alert-important .alert__icon {
+  border-color: var(--primary);
+}
+
 .alert-warning {
   border-color: var(--warning-border);
   border-inline-start-color: var(--warning-border);
@@ -29,6 +45,7 @@
   color: var(--on-warning);
 }
 
+.alert-danger,
 .alert-error {
   border-color: var(--error-border);
   border-inline-start-color: var(--on-error);
@@ -543,7 +560,8 @@ a.card:focus-visible {
 
 /* Tone variants: semantic labels always accompany the color. */
 .learning-panel[data-kind="learning-objectives"],
-.learning-panel[data-kind="engineering-insight"] {
+.learning-panel[data-kind="engineering-insight"],
+.learning-panel[data-kind="key-takeaways"] {
   border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
   border-inline-start-color: var(--primary);
   background: var(--soft-accent);
@@ -552,8 +570,10 @@ a.card:focus-visible {
 
 .learning-panel[data-kind="learning-objectives"] .learning-panel__eyebrow,
 .learning-panel[data-kind="engineering-insight"] .learning-panel__eyebrow,
+.learning-panel[data-kind="key-takeaways"] .learning-panel__eyebrow,
 .learning-panel[data-kind="learning-objectives"] a,
-.learning-panel[data-kind="engineering-insight"] a {
+.learning-panel[data-kind="engineering-insight"] a,
+.learning-panel[data-kind="key-takeaways"] a {
   color: var(--on-soft-accent);
 }
 
@@ -562,6 +582,26 @@ a.card:focus-visible {
   border-color: var(--border-strong);
   border-inline-start-color: var(--border-strong);
   background: var(--surface-subtle);
+}
+
+.learning-panel[data-kind="important-concepts"] {
+  border-color: var(--border-strong);
+  border-inline-start-color: var(--primary);
+  background: var(--surface-subtle);
+}
+
+.learning-panel[data-kind="important-concepts"] .learning-panel__eyebrow {
+  color: var(--secondary-text);
+}
+
+.learning-panel[data-kind="worked-example"] {
+  border-color: var(--border);
+  border-inline-start-color: var(--code-accent);
+  background: var(--surface);
+}
+
+.learning-panel[data-kind="worked-example"] .learning-panel__eyebrow {
+  color: var(--primary);
 }
 
 .learning-panel[data-kind="problem-scenario"] {

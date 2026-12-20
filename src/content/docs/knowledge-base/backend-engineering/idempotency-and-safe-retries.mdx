@@ -1,0 +1,110 @@
+---
+title: Idempotency and Safe Retries
+description: "Design retry behavior around explicit contracts: idempotency keys, bounded attempts, and evidence that separates a duplicate request from a lost response."
+type: knowledge-base
+author: "MONOZUKURI Engineering"
+publishedAt: "2026-12-19"
+updatedAt: "2026-12-20"
+difficulty: intermediate
+related:
+  - knowledge-base/backend-engineering/http-request-lifecycle
+  - knowledge-base/backend-engineering/caching-layers-and-invalidation
+  - exercises/curl-request-inspection
+---
+
+import Alert from "../../../../components/ui/Alert.astro";
+
+## Problem
+
+A client sends a `POST`, the connection drops before the response arrives, and the client retries. The server may have completed the first request, ignored the second, or performed both. Without a contract, neither side can tell which happened, and "try again" becomes a source of duplicate side effects.
+
+## Motivation
+
+Retries are necessary for unreliable networks, but they multiply whatever the operation does. Separating *delivery attempts* from *intended effects* lets a system retry safely and lets engineers reason about failure instead of adding retries defensively.
+
+## Theory
+
+**Idempotency** means repeating the same operation has the same intended effect as performing it once. HTTP defines some methods as idempotent (`GET`, `PUT`, `DELETE`, `HEAD`, `OPTIONS`), which describes the protocol semantics — not whether your application actually implements them safely.
+
+For unsafe operations such as `POST`, the application must make the effect explicit. A common contract is a client-generated idempotency key supplied with each logical operation. The server stores the result keyed by that identifier and replays the stored outcome for a repeat request.
+
+| Operation | Naturally idempotent? | Safe retry without a contract? | What to add |
+| --- | --- | --- | --- |
+| Read a resource (`GET`) | Yes, if it has no side effects | Usually | Timeouts and bounded retries |
+| Replace a resource (`PUT`) | Yes, when the full representation is supplied | Usually | Version checks if concurrent writes matter |
+| Create an order (`POST`) | No | No | Idempotency key and stored response |
+| Charge a payment (`POST`) | No | Never | Provider-level idempotency key and audit trail |
+| Append an event (`POST`) | No | No | Deduplication key or consumer-side dedupe |
+
+## Mechanics
+
+An effective retry contract has three moving parts:
+
+1. **A stable operation key.** The client generates the key once per logical operation and reuses it on every retry. Generating a new key on each attempt turns the retry into a new operation.
+2. **Durable deduplication.** The server records the key and outcome before returning, or atomically with the side effect. An in-memory map only protects one process for one lifetime.
+3. **Bounded retry policy.** Limit attempts, use exponential backoff with jitter, and retry only failures that can be transient. Retrying a `400` or `409` usually wastes time; retrying a connection timeout may be justified.
+
+## Implementation
+
+The server checks the key before performing work, then stores the response under that key. The exact storage belongs in the same transaction as the side effect when possible:
+
+```ts title="server/orders.ts" showLineNumbers
+type OrderRequest = {
+  customerId: string;
+  totalCents: number;
+  idempotencyKey?: string;
+};
+
+const completedOrders = new Map<string, { orderId: string; response: unknown }>();
+
+export async function createOrder(request: OrderRequest) {
+  const key = request.idempotencyKey;
+  if (!key) {
+    return { status: 400, body: { error: "Idempotency-Key header is required" } };
+  }
+
+  const previous = completedOrders.get(key);
+  if (previous) {
+    return { status: 200, body: previous.response };
+  }
+
+  const orderId = crypto.randomUUID();
+  const response = { orderId, status: "created" };
+  completedOrders.set(key, { orderId, response });
+
+  return { status: 201, body: response };
+}
+```
+
+The client keeps the same key across retries. `--fail-with-body` makes the shell script report an HTTP error while still showing the response body for diagnosis:
+
+```bash title="Retry a create request" showLineNumbers wrap
+curl --fail-with-body --silent --show-error \
+  --request POST "https://api.example.com/orders" \
+  --header "Idempotency-Key: 7b1f0c4a-5d7d-4b1a-9c5f-2f8a1d0e9c21" \
+  --header "Content-Type: application/json" \
+  --data '{"customerId":"cust_1042","totalCents":4900}'
+```
+
+A replay returns the stored result instead of creating a second order:
+
+```json title="Response after a retry"
+{
+  "orderId": "b4c1d7e2-2a63-4f5f-9d1e-1c7a6f0b8e21",
+  "status": "created"
+}
+```
+
+<Alert variant="important" title="A key only protects the operation it identifies">
+  If a customer genuinely wants to create a second order, the client must send a new key. Reusing one key for every request from a session turns unrelated orders into replays of the first.
+</Alert>
+
+<Alert variant="warning" title="A timeout does not cancel the first attempt">
+  The server may finish the work after the client stops waiting. Store the outcome before returning so a later retry can replay it instead of repeating the side effect.
+</Alert>
+
+## Engineering judgment
+
+Idempotency adds storage, retention, and coordination costs. Decide how long keys must be remembered — usually longer than the maximum client retry window — and make the record atomic with the side effect. Avoid treating a cache as the deduplication store unless its durability guarantees match the operation. For high-value writes, pair the key with a database uniqueness constraint and an audit record.
+
+If a dependency supports its own idempotency key, pass a derived, stable key through rather than inventing a second retry loop around it. A short-lived in-memory map is acceptable for an exercise, not for a payment path.

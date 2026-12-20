@@ -1,0 +1,15 @@
+---
+import { getParentCategory } from "../../utils/content";
+
+const { entry } = Astro.locals.starlightRoute;
+const parent = getParentCategory(entry.id);
+---
+
+{
+  parent && (
+    <a class="category-back" href={parent.href} data-pagefind-ignore>
+      <span aria-hidden="true">←</span>
+      Back to {parent.label}
+    </a>
+  )
+}

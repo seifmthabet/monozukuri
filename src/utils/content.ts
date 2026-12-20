@@ -33,6 +33,74 @@ export function contentEntryHref(id: string): string {
   return id === "" ? "/" : `/${id}/`;
 }
 
+export interface CategoryOverview {
+  label: string;
+  href: string;
+}
+
+/**
+ * Public category landing routes. Paths match Starlight docs slugs, so
+ * breadcrumbs and "back to parent category" links resolve to real pages.
+ */
+export const CATEGORY_OVERVIEWS: Record<string, CategoryOverview> = {
+  "knowledge-base": {
+    label: "Knowledge Base",
+    href: "/knowledge-base/",
+  },
+  "knowledge-base/backend-engineering": {
+    label: "Backend Engineering",
+    href: "/knowledge-base/backend-engineering/",
+  },
+  "learning-tracks": {
+    label: "Learning Tracks",
+    href: "/learning-tracks/",
+  },
+  sessions: {
+    label: "Sessions",
+    href: "/sessions/",
+  },
+  notes: {
+    label: "Notes",
+    href: "/notes/",
+  },
+  exercises: {
+    label: "Practical Exercises",
+    href: "/exercises/",
+  },
+  contributing: {
+    label: "Contributing",
+    href: "/contributing/",
+  },
+};
+
+function normalizeEntryId(id: string): string {
+  if (id === "index") return "";
+  return id.replace(/\/index$/, "");
+}
+
+/** Ancestor category overviews for a docs entry, outermost first. */
+export function getCategoryAncestors(entryId: string): CategoryOverview[] {
+  const normalizedId = normalizeEntryId(entryId);
+  if (!normalizedId) return [];
+
+  const segments = normalizedId.split("/");
+  const ancestors: CategoryOverview[] = [];
+
+  for (let index = 1; index < segments.length; index += 1) {
+    const prefix = segments.slice(0, index).join("/");
+    const category = CATEGORY_OVERVIEWS[prefix];
+    if (category) ancestors.push(category);
+  }
+
+  return ancestors;
+}
+
+/** Nearest parent category for article-style back navigation. */
+export function getParentCategory(entryId: string): CategoryOverview | undefined {
+  const ancestors = getCategoryAncestors(entryId);
+  return ancestors.at(-1);
+}
+
 export function formatContentDate(isoDate: string): string {
   return new Intl.DateTimeFormat("en-US", {
     year: "numeric",

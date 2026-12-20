@@ -14,6 +14,9 @@ related:
 ---
 
 import LearningObjectives from "../../../components/teaching/LearningObjectives.astro";
+import ImportantConcepts from "../../../components/teaching/ImportantConcepts.astro";
+import WorkedExample from "../../../components/teaching/WorkedExample.astro";
+import KeyTakeaways from "../../../components/teaching/KeyTakeaways.astro";
 import PracticalExercise from "../../../components/teaching/PracticalExercise.astro";
 
 ## Session overview
@@ -32,9 +35,20 @@ Explain what this session sets out to do and how it builds on reusable knowledge
 - Topic two and the boundary it exposes.
 - Topic three and the evidence it requires.
 
+<ImportantConcepts id="important-concepts" title="Important concepts">
+- **First term:** state the distinction the learner needs to keep straight.
+- **Second term:** state the boundary or failure mode it explains.
+</ImportantConcepts>
+
 ## Reusable preparation
 
 Read [Article title](/knowledge-base/<discipline>/<article-slug>/) before the session. Refer to it during discussion rather than restating its explanation here.
+
+## Worked example
+
+<WorkedExample id="session-worked-example" title="Worked example" eyebrow="Walkthrough">
+Walk through one concrete case as a sequence of observations and decisions. Show what evidence rules a hypothesis in or out, rather than only giving the final answer.
+</WorkedExample>
 
 ## Practical work
 
@@ -50,4 +64,10 @@ Complete [Exercise title](/exercises/<exercise-slug>/) during or after the sessi
 
 Add public, session-specific notes here. Do not include private member information, credentials, or internal-only instructions.
 
-<!-- Adjust import paths if the session file is nested deeper than src/content/docs/sessions/. -->
+<KeyTakeaways id="key-takeaways" title="Key takeaways">
+- State the first point a learner should carry forward.
+- State the second point a learner should be able to explain.
+- State the third point a learner should be able to apply.
+</KeyTakeaways>
+
+<!-- Optional: add a Mermaid fence or <Mermaid> component for a session diagram. Adjust import paths if the session file is nested deeper than src/content/docs/sessions/. See /contributing/authoring-guide/. -->

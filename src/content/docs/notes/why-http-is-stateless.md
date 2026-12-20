@@ -13,6 +13,8 @@ related:
 
 HTTP does not require a server to remember previous requests. Each request is interpreted on its own terms, using the method, target, headers, and body it carries. Statelessness describes the protocol's expectations, not a ban on server memory.
 
+![A request moves from the browser through network and gateway boundaries to a service, with each boundary able to fail independently.](../../../assets/request-path.webp)
+
 ## What it does not mean
 
 A web application can still be stateful. It can store sessions in a database, cache user profiles, or keep a transaction open across several requests. The point is that continuity must be represented explicitly — for example by a cookie, a token, or a resource identifier — rather than assumed from "the same connection."

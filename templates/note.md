@@ -25,3 +25,5 @@ Add only the explanation, example, or reference that helps the reader use the no
 ## Keep in mind
 
 List the practical implication, limit, or question to carry forward. Use `related` frontmatter for automatic related-content cards; do not copy another document's explanation.
+
+<!-- Code blocks, tables, Mermaid diagrams, definition lists, and callouts are supported in notes. See /contributing/authoring-guide/. -->

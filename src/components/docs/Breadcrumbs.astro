@@ -1,41 +1,22 @@
 ---
+import { getCategoryAncestors } from "../../utils/content";
+
 type Crumb = { label: string; href?: string };
 
-const { sidebar, entry } = Astro.locals.starlightRoute;
-type SidebarEntry = (typeof sidebar)[number];
+const { entry } = Astro.locals.starlightRoute;
 
-function findTrail(
-  entries: SidebarEntry[],
-  trail: Crumb[] = [],
-): Crumb[] | undefined {
-  for (const item of entries) {
-    if (item.type === "group") {
-      const nested = findTrail(item.entries, [
-        ...trail,
-        { label: item.label },
-      ]);
-      if (nested) return nested;
-    } else if (item.isCurrent) {
-      return [...trail, { label: item.label, href: item.href }];
-    }
+const ancestors = getCategoryAncestors(entry.id);
+const crumbs: Crumb[] = [{ label: "Home", href: "/" }];
+
+if (!entry.id || entry.id === "index") {
+  crumbs.length = 0;
+  crumbs.push({ label: "Home" });
+} else {
+  for (const ancestor of ancestors) {
+    crumbs.push({ label: ancestor.label, href: ancestor.href });
   }
-
-  return undefined;
+  crumbs.push({ label: entry.data.title });
 }
-
-const trail = findTrail(sidebar) ?? [{ label: entry.data.title }];
-if (trail.length > 0) {
-  trail[trail.length - 1] = {
-    label: entry.data.title,
-    href: trail[trail.length - 1].href,
-  };
-}
-
-const rawCrumbs: Crumb[] = [{ label: "Home", href: "/" }, ...trail];
-const crumbs = rawCrumbs.filter(
-  (crumb, index) =>
-    index === 0 || crumb.label !== rawCrumbs[index - 1]?.label,
-);
 ---
 
 <nav class="breadcrumbs" aria-label="Breadcrumb">

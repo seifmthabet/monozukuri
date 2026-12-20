@@ -32,7 +32,7 @@ Use `.mdx` when you need Astro components in the body; `.md` is sufficient for o
 
 ## 1. Create a Knowledge Base article
 
-1. Choose a stable discipline folder such as `knowledge-base/programming-fundamentals/`, `knowledge-base/databases/`, or `knowledge-base/backend-engineering/`. Create it if needed. For a new discipline, add a labeled group to `astro.config.mjs` under **Knowledge Base** that autogenerates from that directory, for example label `Backend Engineering` with `autogenerate: { directory: "knowledge-base/backend-engineering" }`.
+1. Choose a stable discipline folder such as `knowledge-base/programming-fundamentals/`, `knowledge-base/databases/`, or `knowledge-base/backend-engineering/`. Create it if needed. For a new discipline, add a labeled group to `astro.config.mjs` under **Knowledge Base** that autogenerates from that directory, for example label `Backend Engineering` with `autogenerate: { directory: "knowledge-base/backend-engineering" }`. If the discipline has a public overview page, add its route and label to `CATEGORY_OVERVIEWS` in `src/utils/content.ts` so breadcrumbs and article back-links resolve to it.
 2. Copy `templates/knowledge-base-article.md` to `src/content/docs/knowledge-base/<discipline>/<topic-slug>.md` and use `type: knowledge-base`.
 3. Follow the six MONOZUKURI lenses in the template: **Problem**, **Motivation**, **Theory**, **Mechanics**, **Implementation**, and **Engineering judgment**. Every lens does not need equal length, but the article should explain why the idea exists, how it works, how to apply it, and what it costs.
 4. Keep the article reusable outside any training season or session. Link to a session or exercise if relevant, but do not make the explanation depend on them.
@@ -115,25 +115,89 @@ Use `track` when an article, note, session, or exercise should expose its Learni
 
 ## Add images and diagrams
 
-- Put content images in `src/assets/` so Astro can optimize them. Reference them from Markdown with a path relative to the document. For a file in `knowledge-base/backend-engineering/`, that looks like `../../../../assets/request-path.svg`; adjust the number of `../` segments for the document's depth.
+- Put content images in `src/assets/` so Astro can optimize them. Reference them from Markdown with a path relative to the document. For a file in `knowledge-base/backend-engineering/`, that looks like `../../../../assets/request-path.webp`; adjust the number of `../` segments for the document's depth.
 - Use `public/` only for shared static assets that do not need optimization, such as a favicon. Reference those with a root path such as `/favicon.svg`.
-- Export diagrams as SVG, PNG, or WebP instead of embedding large scripts or remote iframes. There is no Mermaid rendering integration configured; keep diagrams as image assets or express relationships with Markdown tables and code blocks.
-- Write alt text that communicates the point of the image, for example: `![A request crossing DNS, TCP/TLS, HTTP, and application boundaries](../../../../assets/request-path.svg)`. If the diagram contains text the reader needs, repeat the essential information in prose or a table.
-- Do not include secrets, private infrastructure names, or personal data in screenshots or diagrams.
+- Write alt text that communicates the point of the image, for example: `![A request crossing DNS, TCP/TLS, HTTP, and application boundaries](../../../../assets/request-path.webp)`. If the diagram contains text the reader needs, repeat the essential information in prose or a table.
+- Prefer the `Figure` component in `.mdx` when a responsive image needs a caption, credit, or explicit responsive sizing. `alt` is required:
+
+```mdx
+import Figure from "../../../../components/media/Figure.astro";
+import requestPath from "../../../../assets/request-path.webp";
+
+<Figure
+  src={requestPath}
+  alt="A request crosses browser, network, gateway, and service boundaries; each can fail independently."
+  caption="Figure 1. Each boundary produces its own evidence."
+  credit="MONOZUKURI Engineering"
+/>
+```
+
+- Render diagrams from text with a fenced `mermaid` block. Diagrams are rendered to static inline SVG at build time — no Mermaid script ships to the browser. Both `.md` and `.mdx` support this. Give every diagram a `title`, `caption`, and `description` so the figure and its accessible alternative are complete:
+
+````md
+```mermaid title="Cache lookup path" caption="Figure 1. A read checks each layer in order." description="A left-to-right flowchart: Browser to CDN edge to Reverse proxy to Application cache to Database."
+flowchart LR
+  B[Browser] --> C[CDN edge] --> P[Reverse proxy] --> A[Application cache] --> D[(Database)]
+```
+````
+
+- In `.mdx`, `<Mermaid>` accepts the same diagram as a `code` prop plus `title`, `caption`, and `description` props when the source needs to be computed or stored in a variable. Mermaid diagrams use the active theme's colors automatically, and wide diagrams scroll inside their own panel rather than overflowing the article. Keep node labels short, do not rely on color alone to carry meaning, and include the diagram's essential message in the caption or surrounding prose. Invalid Mermaid syntax fails the build with the document path.
+- Do not embed remote iframes, large client scripts, or external diagram hosts in content. Keep secrets, private infrastructure names, and personal data out of all diagrams and screenshots.
 
 ## Use code blocks
 
-Use fenced code blocks with a language identifier so syntax highlighting and the copy button work:
+Use fenced code blocks with a language identifier so syntax highlighting, the automatic language label, and the copy button work:
 
 ````md
-```ts title="server/handler.ts"
+```ts title="server/handler.ts" showLineNumbers
 export function handle(raw: string) {
   return JSON.parse(raw);
 }
 ```
 ````
 
-Keep examples small enough to read in the article. Prefer one focused snippet over a full file, use comments to explain non-obvious intent, and never paste credentials or real tokens. Inline code such as `npm run check` uses single backticks.
+- `title="..."` labels the block's filename or purpose.
+- `showLineNumbers` opts a block into line numbers. They are off by default so short snippets stay uncluttered.
+- `wrap` wraps long lines instead of horizontal scrolling; omit it when alignment matters, such as commands or aligned output. Long blocks scroll inside the code frame and remain focusable with the keyboard.
+- Keep examples small enough to read in the article. Prefer one focused snippet over a full file, use comments to explain non-obvious intent, and never paste credentials or real tokens. Inline code such as `npm run check` uses single backticks.
+
+## Callouts, tables, and terminology
+
+- In `.md`, use Starlight asides such as `:::note[Title]`, `:::caution[Title]`, and `:::danger[Title]`. Keep them brief and reserve them for information the reader could miss.
+- In `.mdx`, reuse `Alert` rather than creating a one-off callout. It supports four semantic variants — `info`, `important`, `warning`, and `danger` — and the variant label is used as the default title when `title` is omitted:
+
+```mdx
+import Alert from "../../../../components/ui/Alert.astro";
+
+<Alert variant="warning" title="A timeout is ambiguous">
+  The server may still finish the work after the client stops waiting.
+</Alert>
+```
+
+- Write comparison tables with a header row. Tables scroll horizontally inside a focusable region on narrow screens, so keep cells concise and avoid using tables for page layout.
+- Use definition lists for terms and compact glossaries:
+
+```md
+Idempotency
+: A contract that repeating an operation has the same intended effect as performing it once.
+
+Revalidation
+: Asking the origin whether a stale cached copy is still usable.
+```
+
+## Use educational components
+
+Session and exercise pages compose existing Astro components in `.mdx`. Import only what the page needs; each component wraps the shared `LearningPanel` and exposes an optional `title`, `id`, `eyebrow`, `headingLevel`, and `class`:
+
+- `LearningObjectives` — what the reader will be able to do.
+- `KeyTakeaways` — the few points worth remembering.
+- `ImportantConcepts` — terms and distinctions that need precision.
+- `Prerequisites` — knowledge, tools, or reading required first.
+- `WorkedExample` — a reasoning walkthrough that shows the evidence or decision process.
+- `PracticalExercise` — a hands-on task linked to an exercise page.
+- `FurtherReading` — curated public references.
+
+From a file directly under `sessions/` or `exercises/`, imports use `../../../components/teaching/<Component>.astro`. Use `.mdx` when importing components. Keep panels focused: do not hide ordinary explanations inside them or duplicate the same content in multiple panels.
 
 ## Preview and validate locally
 
